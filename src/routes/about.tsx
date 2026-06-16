@@ -1,21 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useContent } from "@/lib/contentContext";
+import { useContent, defaultContent } from "@/lib/contentContext";
 import { PhilosophySection } from "@/components/PhilosophySection";
 import { TimelineSection } from "@/components/TimelineSection";
 import { AboutChairmanSection } from "@/components/AboutChairmanSection";
 import { CtaBlock } from "@/components/CtaBlock";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { ikUrl } from "@/lib/imagekit";
+import { database } from "@/lib/firebase";
+import { ref, get } from "firebase/database";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About — Meghana Builders" },
-      { name: "description", content: "Established in 2018, Meghana Builders & Developers operates at the intersection of architectural innovation and structural engineering excellence." },
-      { property: "og:title", content: "The Studio — Meghana Builders" },
-      { property: "og:description", content: "About Meghana Builders & Developers" },
-    ],
-  }),
+  loader: async () => {
+    try {
+      const snapshot = await get(ref(database, "siteContent"));
+      const dbData = snapshot.val();
+      return { seo: dbData?.seo || defaultContent.seo };
+    } catch (e) {
+      return { seo: defaultContent.seo };
+    }
+  },
+  head: ({ loaderData }) => {
+    const seo = loaderData?.seo || defaultContent.seo;
+    return {
+      meta: [
+        { title: seo.about.title },
+        { name: "description", content: seo.about.description },
+        { property: "og:title", content: seo.about.title },
+        { property: "og:description", content: seo.about.description },
+      ],
+    };
+  },
   component: AboutPage,
 });
 

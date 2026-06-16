@@ -61,52 +61,52 @@
 :root {
   --radius: 0.25rem;
 
-  /* Deep architectural obsidian */
-  --background: oklch(0.13 0.012 60);
-  --foreground: oklch(0.96 0.012 80);
-  --surface: oklch(0.16 0.013 60);
-  --surface-elevated: oklch(0.19 0.014 60);
+  /* Premium light architectural alabaster base */
+  --background: oklch(0.99 0.003 60);
+  --foreground: oklch(0.13 0.01 60);
+  --surface: oklch(0.96 0.005 60);
+  --surface-elevated: oklch(0.92 0.007 60);
 
-  --card: oklch(0.17 0.013 60);
-  --card-foreground: oklch(0.96 0.012 80);
-  --popover: oklch(0.15 0.013 60);
-  --popover-foreground: oklch(0.96 0.012 80);
+  --card: oklch(0.97 0.005 60);
+  --card-foreground: oklch(0.13 0.01 60);
+  --popover: oklch(0.98 0.005 60);
+  --popover-foreground: oklch(0.13 0.01 60);
 
   /* Client brand blue — signature accent */
-  --primary: #11385b;
+  --primary: #1b5080;
   --primary-foreground: #ffffff;
-  --gold: #3a86c8;
-  --gold-soft: #4ea1e3;
-  --ivory: oklch(0.96 0.012 80);
+  --gold: #1b5080;
+  --gold-soft: #3b82f6;
+  --ivory: oklch(0.13 0.01 60);
 
-  --secondary: oklch(0.22 0.014 60);
-  --secondary-foreground: oklch(0.96 0.012 80);
-  --muted: oklch(0.22 0.012 60);
-  --muted-foreground: oklch(0.65 0.02 70);
-  --accent: #11385b;
+  --secondary: oklch(0.92 0.005 60);
+  --secondary-foreground: oklch(0.13 0.01 60);
+  --muted: oklch(0.94 0.005 60);
+  --muted-foreground: oklch(0.45 0.01 60);
+  --accent: #1b5080;
   --accent-foreground: #ffffff;
 
-  --destructive: oklch(0.65 0.22 27);
-  --destructive-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.60 0.18 27);
+  --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.28 0.012 60 / 60%);
-  --input: oklch(0.22 0.012 60);
-  --ring: rgba(17, 56, 91, 0.5);
+  --border: oklch(0.20 0.01 60 / 12%);
+  --input: oklch(0.95 0.005 60);
+  --ring: rgba(27, 80, 128, 0.3);
 
   /* Signature gradients & shadows */
-  --gradient-gold: linear-gradient(135deg, #3a86c8 0%, #11385b 100%);
-  --gradient-radial-gold: radial-gradient(ellipse at center, rgba(17, 56, 91, 0.25), transparent 70%);
-  --gradient-veil: linear-gradient(180deg, oklch(0.13 0.012 60 / 0) 0%, oklch(0.13 0.012 60 / 0.6) 60%, oklch(0.13 0.012 60 / 0.95) 100%);
-  --shadow-elegant: 0 30px 80px -20px oklch(0 0 0 / 0.6);
-  --shadow-gold: 0 20px 60px -15px rgba(17, 56, 91, 0.45);
+  --gradient-gold: linear-gradient(135deg, #1b5080 0%, #0d2b46 100%);
+  --gradient-radial-gold: radial-gradient(ellipse at center, rgba(27, 80, 128, 0.08), transparent 70%);
+  --gradient-veil: linear-gradient(180deg, oklch(0.99 0.003 60 / 0) 0%, oklch(0.99 0.003 60 / 0.6) 60%, oklch(0.99 0.003 60 / 0.98) 100%);
+  --shadow-elegant: 0 30px 80px -20px oklch(0.13 0.01 60 / 0.12);
+  --shadow-gold: 0 20px 60px -15px rgba(27, 80, 128, 0.18);
 
-  --noise-url: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.9  0 0 0 0 0.85  0 0 0 0 0.7  0 0 0 0.18 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --noise-url: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
 
 .dark {
-  /* Same as root — site is dark by default */
-  --background: oklch(0.13 0.012 60);
-  --foreground: oklch(0.96 0.012 80);
+  /* Aligns with root light-theme styling */
+  --background: oklch(0.99 0.003 60);
+  --foreground: oklch(0.13 0.01 60);
 }
 
 @layer base {
@@ -208,8 +208,8 @@
 
   .grid-overlay {
     background-image:
-      linear-gradient(to right, oklch(1 0 0 / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(1 0 0 / 0.04) 1px, transparent 1px);
+      linear-gradient(to right, oklch(0 0 0 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(0 0 0 / 0.04) 1px, transparent 1px);
     background-size: 80px 80px;
   }
 

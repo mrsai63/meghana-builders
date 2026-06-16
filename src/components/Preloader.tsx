@@ -1,23 +1,18 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { useContent } from "../lib/contentContext";
 
 interface PreloaderProps {
   onComplete: () => void;
 }
 
 export function Preloader({ onComplete }: PreloaderProps) {
+  const { content } = useContent();
   const [progress, setProgress] = useState(0);
   const [logIndex, setLogIndex] = useState(0);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
 
-  const logs = [
-    { threshold: 0, text: "casting concrete foundation..." },
-    { threshold: 25, text: "framing seismic steel columns..." },
-    { threshold: 50, text: "glazing curtain-wall facade..." },
-    { threshold: 75, text: "harmonizing vastu grid lines..." },
-    { threshold: 90, text: "loading structural assets..." },
-    { threshold: 100, text: "building covenant initiated." }
-  ];
+  const logs = content.preloader.logs;
 
   // Disable scroll during preloader
   useEffect(() => {
@@ -99,27 +94,27 @@ export function Preloader({ onComplete }: PreloaderProps) {
           variants={columnVariants("up")}
           initial="initial"
           animate="animate"
-          className="w-1/4 h-full bg-[#110e0c] border-r border-border/10"
+          className="w-1/4 h-full bg-background border-r border-border/10"
         />
         <motion.div
           variants={columnVariants("down")}
           initial="initial"
           animate="animate"
-          className="w-1/4 h-full bg-[#110e0c] border-r border-border/10"
+          className="w-1/4 h-full bg-background border-r border-border/10"
           style={{ transitionDelay: "75ms" }}
         />
         <motion.div
           variants={columnVariants("up")}
           initial="initial"
           animate="animate"
-          className="w-1/4 h-full bg-[#110e0c] border-r border-border/10"
+          className="w-1/4 h-full bg-background border-r border-border/10"
           style={{ transitionDelay: "150ms" }}
         />
         <motion.div
           variants={columnVariants("down")}
           initial="initial"
           animate="animate"
-          className="w-1/4 h-full bg-[#110e0c]"
+          className="w-1/4 h-full bg-background"
           style={{ transitionDelay: "225ms" }}
         />
       </div>
@@ -227,7 +222,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         </div>
 
         {/* Percentage Indicator */}
-        <div className="relative font-display text-4xl lg:text-5xl tracking-widest text-[#ece7e1] mb-6">
+        <div className="relative font-display text-4xl lg:text-5xl tracking-widest text-foreground mb-6">
           {Math.floor(progress).toString().padStart(3, "0")}
           <span className="font-mono text-xs uppercase tracking-[0.2em] text-blue-500 ml-1">%</span>
         </div>

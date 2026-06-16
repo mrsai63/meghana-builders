@@ -78,7 +78,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
 
 export function ProjectsShowcase({ heading = true }: { heading?: boolean }) {
   const { content } = useContent();
-  const { projects } = content;
+  const { projects, projectsShowcase } = content;
 
   return (
     <section className="relative py-16 lg:py-24">
@@ -86,9 +86,12 @@ export function ProjectsShowcase({ heading = true }: { heading?: boolean }) {
         {heading && (
           <div className="mb-20 flex flex-col gap-10 lg:mb-28 lg:flex-row lg:items-end lg:justify-between">
             <Reveal>
-              <p className="text-eyebrow">Selected Work</p>
+              <p className="text-eyebrow">{projectsShowcase.eyebrow}</p>
               <h2 className="mt-6 text-display-lg text-balance">
-                Landmarks <span className="italic text-gold">in motion.</span>
+                {projectsShowcase.titleNormal}{" "}
+                {projectsShowcase.titleItalic && (
+                  <span className="italic text-gold">{projectsShowcase.titleItalic}</span>
+                )}
               </h2>
             </Reveal>
             <Reveal delay={0.2}>
@@ -96,7 +99,7 @@ export function ProjectsShowcase({ heading = true }: { heading?: boolean }) {
                 to="/projects"
                 className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-gold"
               >
-                Index of all work →
+                {projectsShowcase.linkText}
               </Link>
             </Reveal>
           </div>

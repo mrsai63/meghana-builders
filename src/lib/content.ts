@@ -494,3 +494,50 @@ export const faqs = {
     },
   ]
 };
+
+export const cta = {
+  eyebrow: "Next chapter",
+  titleNormal: "Have a plot, a vision, or a vacant floor?",
+  titleItalic: "Let's talk.",
+  primaryLabel: "Start your project",
+  primaryTo: "/contact",
+  secondaryLabel: "WhatsApp us",
+  secondaryHref: "https://wa.me/917096666669"
+};
+
+export const whyUsPage = {
+  eyebrow: "Why Meghana",
+  titleNormal: "Four principles.",
+  titleItalic: "Zero compromises."
+};
+
+export const projectsShowcase = {
+  eyebrow: "Selected Work",
+  titleNormal: "Landmarks",
+  titleItalic: "in motion.",
+  linkText: "Index of all work →"
+};
+
+export const testimonialsPage = {
+  eyebrow: "Client Stories",
+  subtitle: "— voices from completed homes"
+};
+
+export const preloader = {
+  logs: [
+    { threshold: 0, text: "casting concrete foundation..." },
+    { threshold: 25, text: "framing seismic steel columns..." },
+    { threshold: 50, text: "glazing curtain-wall facade..." },
+    { threshold: 75, text: "harmonizing vastu grid lines..." },
+    { threshold: 90, text: "loading structural assets..." },
+    { threshold: 100, text: "building covenant initiated." }
+  ]
+};
+
+export const seo = {
+  home: { title: "Meghana Builders — Crafting Landmarks in Hyderabad", description: "Premier residential, commercial & government construction in Hyderabad. Architectural innovation meets structural excellence. Est. 2018." },
+  about: { title: "About — Meghana Builders", description: "Established in 2018, Meghana Builders & Developers operates at the intersection of architectural innovation and structural engineering excellence." },
+  services: { title: "Services — Meghana Builders", description: "Specialized construction, government projects, civil engineering, renovation, architectural design, structural engineering, project management, Vastu, joint ventures." },
+  projects: { title: "Projects — Meghana Builders", description: "Featured residential, government, commercial & interior projects across Hyderabad." },
+  contact: { title: "Contact — Meghana Builders", description: "Get in touch with Meghana Builders. Phone, WhatsApp, email, or visit our office." }
+};

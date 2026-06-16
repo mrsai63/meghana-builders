@@ -2,11 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { useContent } from "@/lib/contentContext";
+import { useContent, defaultContent } from "@/lib/contentContext";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { CtaBlock } from "@/components/CtaBlock";
 import { IKImage } from "@/components/IKImage";
 import { ikUrl } from "@/lib/imagekit";
+import { database } from "@/lib/firebase";
+import { ref, get } from "firebase/database";
 
 function CurrentProjectCard({ name, description, url, image }: { name: string; description: string; url: string; image: string }) {
   const ref = useRef<HTMLAnchorElement>(null);
@@ -153,14 +155,26 @@ function BrochureCard({ name, size, url, image }: { name: string; size: string; 
 }
 
 export const Route = createFileRoute("/projects/")({
-  head: () => ({
-    meta: [
-      { title: "Projects — Meghana Builders" },
-      { name: "description", content: "Featured residential, government, commercial & interior projects across Hyderabad." },
-      { property: "og:title", content: "Projects — Meghana Builders" },
-      { property: "og:description", content: "Selected works across Hyderabad." },
-    ],
-  }),
+  loader: async () => {
+    try {
+      const snapshot = await get(ref(database, "siteContent"));
+      const dbData = snapshot.val();
+      return { seo: dbData?.seo || defaultContent.seo };
+    } catch (e) {
+      return { seo: defaultContent.seo };
+    }
+  },
+  head: ({ loaderData }) => {
+    const seo = loaderData?.seo || defaultContent.seo;
+    return {
+      meta: [
+        { title: seo.projects.title },
+        { name: "description", content: seo.projects.description },
+        { property: "og:title", content: seo.projects.title },
+        { property: "og:description", content: seo.projects.description },
+      ],
+    };
+  },
   component: ProjectsIndex,
 });
 

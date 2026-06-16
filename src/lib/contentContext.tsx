@@ -23,6 +23,12 @@ export interface SiteContent {
   projectLiterature: typeof staticContent.projectLiterature;
   contactPage: typeof staticContent.contactPage;
   faqs: typeof staticContent.faqs;
+  cta: typeof staticContent.cta;
+  whyUsPage: typeof staticContent.whyUsPage;
+  projectsShowcase: typeof staticContent.projectsShowcase;
+  testimonialsPage: typeof staticContent.testimonialsPage;
+  preloader: typeof staticContent.preloader;
+  seo: typeof staticContent.seo;
 }
 
 export const defaultContent: SiteContent = {
@@ -44,6 +50,12 @@ export const defaultContent: SiteContent = {
   projectLiterature: staticContent.projectLiterature,
   contactPage: staticContent.contactPage,
   faqs: staticContent.faqs,
+  cta: staticContent.cta,
+  whyUsPage: staticContent.whyUsPage,
+  projectsShowcase: staticContent.projectsShowcase,
+  testimonialsPage: staticContent.testimonialsPage,
+  preloader: staticContent.preloader,
+  seo: staticContent.seo,
 };
 
 interface ContentContextType {
@@ -129,6 +141,22 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
             ...defaultContent.faqs,
             ...dbData.faqs,
             items: dbData.faqs?.items ? [...dbData.faqs.items] : defaultContent.faqs.items,
+          },
+          cta: { ...defaultContent.cta, ...dbData.cta },
+          whyUsPage: { ...defaultContent.whyUsPage, ...dbData.whyUsPage },
+          projectsShowcase: { ...defaultContent.projectsShowcase, ...dbData.projectsShowcase },
+          testimonialsPage: { ...defaultContent.testimonialsPage, ...dbData.testimonialsPage },
+          preloader: {
+            ...defaultContent.preloader,
+            ...dbData.preloader,
+            logs: dbData.preloader?.logs ? [...dbData.preloader.logs] : defaultContent.preloader.logs,
+          },
+          seo: {
+            home: { ...defaultContent.seo.home, ...dbData.seo?.home },
+            about: { ...defaultContent.seo.about, ...dbData.seo?.about },
+            services: { ...defaultContent.seo.services, ...dbData.seo?.services },
+            projects: { ...defaultContent.seo.projects, ...dbData.seo?.projects },
+            contact: { ...defaultContent.seo.contact, ...dbData.seo?.contact },
           },
         };
         setContent(merged);

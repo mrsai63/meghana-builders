@@ -2,22 +2,34 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { useContent } from "@/lib/contentContext";
+import { useContent, defaultContent } from "@/lib/contentContext";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { MagneticButton } from "@/components/MagneticButton";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { database } from "@/lib/firebase";
-import { ref, push, set, serverTimestamp } from "firebase/database";
+import { ref, push, set, serverTimestamp, get } from "firebase/database";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact — Meghana Builders" },
-      { name: "description", content: "Get in touch with Meghana Builders. Phone, WhatsApp, email, or visit our office." },
-      { property: "og:title", content: "Contact — Meghana Builders" },
-      { property: "og:description", content: "Start a project, schedule a site visit, or just say hello." },
-    ],
-  }),
+  loader: async () => {
+    try {
+      const snapshot = await get(ref(database, "siteContent"));
+      const dbData = snapshot.val();
+      return { seo: dbData?.seo || defaultContent.seo };
+    } catch (e) {
+      return { seo: defaultContent.seo };
+    }
+  },
+  head: ({ loaderData }) => {
+    const seo = loaderData?.seo || defaultContent.seo;
+    return {
+      meta: [
+        { title: seo.contact.title },
+        { name: "description", content: seo.contact.description },
+        { property: "og:title", content: seo.contact.title },
+        { property: "og:description", content: seo.contact.description },
+      ],
+    };
+  },
   component: ContactPage,
 });
 

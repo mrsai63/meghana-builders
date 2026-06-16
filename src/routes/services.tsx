@@ -1,19 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { useContent } from "@/lib/contentContext";
+import { useContent, defaultContent } from "@/lib/contentContext";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { WorkflowSection } from "@/components/WorkflowSection";
 import { CtaBlock } from "@/components/CtaBlock";
+import { database } from "@/lib/firebase";
+import { ref, get } from "firebase/database";
 
 export const Route = createFileRoute("/services")({
-  head: () => ({
-    meta: [
-      { title: "Services — Meghana Builders" },
-      { name: "description", content: "Specialized construction, government projects, civil engineering, renovation, architectural design, structural engineering, project management, Vastu, joint ventures." },
-      { property: "og:title", content: "Services — Meghana Builders" },
-      { property: "og:description", content: "Comprehensive construction & design services in Hyderabad." },
-    ],
-  }),
+  loader: async () => {
+    try {
+      const snapshot = await get(ref(database, "siteContent"));
+      const dbData = snapshot.val();
+      return { seo: dbData?.seo || defaultContent.seo };
+    } catch (e) {
+      return { seo: defaultContent.seo };
+    }
+  },
+  head: ({ loaderData }) => {
+    const seo = loaderData?.seo || defaultContent.seo;
+    return {
+      meta: [
+        { title: seo.services.title },
+        { name: "description", content: seo.services.description },
+        { property: "og:title", content: seo.services.title },
+        { property: "og:description", content: seo.services.description },
+      ],
+    };
+  },
   component: ServicesPage,
 });
 

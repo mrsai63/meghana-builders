@@ -14,7 +14,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminDashboard,
 });
 
-type TabType = "general" | "hero" | "about" | "stats" | "projects" | "services" | "testimonials" | "contact" | "faqs";
+type TabType = "general" | "nav" | "hero" | "about" | "stats" | "projects" | "services" | "testimonials" | "contact" | "faqs" | "cta" | "preloader" | "seo";
 
 function AdminDashboard() {
   const { content, saveContent, loading } = useContent();
@@ -56,7 +56,7 @@ function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#15120e] text-foreground">
+      <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
         <div className="space-y-4 text-center">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-gold border-t-transparent mx-auto" />
           <p className="font-mono text-xs uppercase tracking-[0.22em] text-muted-foreground">Checking blueprints...</p>
@@ -68,7 +68,7 @@ function AdminDashboard() {
   // Login Gate
   if (!isAuthenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#15120e] px-4">
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
         <div className="absolute inset-0 grid-overlay opacity-25" />
         <div className="relative w-full max-w-md border border-border/80 bg-surface/30 p-8 backdrop-blur lg:p-10">
           <div className="text-center">
@@ -105,7 +105,7 @@ function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#15120e] text-foreground pt-32 pb-24">
+    <div className="min-h-screen bg-background text-foreground pt-32 pb-24">
       <div className="absolute inset-0 grid-overlay opacity-10 pointer-events-none" />
       <div className="mx-auto max-w-[1600px] px-6 lg:px-12">
         
@@ -133,6 +133,7 @@ function AdminDashboard() {
           <div className="lg:col-span-3 space-y-1">
             {[
               { id: "general", label: "Branding & General" },
+              { id: "nav", label: "Header Navigation" },
               { id: "hero", label: "Hero Banner" },
               { id: "about", label: "Studio & Chairman" },
               { id: "stats", label: "Stats & Why Us" },
@@ -141,6 +142,9 @@ function AdminDashboard() {
               { id: "testimonials", label: "Testimonials" },
               { id: "contact", label: "Contact Page" },
               { id: "faqs", label: "FAQs" },
+              { id: "cta", label: "Bottom CTA Block" },
+              { id: "preloader", label: "Preloader Milestones" },
+              { id: "seo", label: "SEO Metadata" },
             ].map((t) => (
               <button
                 key={t.id}
@@ -948,6 +952,25 @@ function AdminDashboard() {
                   ))}
                 </div>
 
+                <h2 className="font-display text-2xl border-b border-border/60 pb-3 pt-6">Why Choose Us Section Headers</h2>
+                <div className="grid gap-6 sm:grid-cols-3">
+                  <FormInput
+                    label="Section Eyebrow"
+                    value={state.whyUsPage?.eyebrow || ""}
+                    onChange={(v) => setState({ ...state, whyUsPage: { ...state.whyUsPage, eyebrow: v } })}
+                  />
+                  <FormInput
+                    label="Title Normal Text"
+                    value={state.whyUsPage?.titleNormal || ""}
+                    onChange={(v) => setState({ ...state, whyUsPage: { ...state.whyUsPage, titleNormal: v } })}
+                  />
+                  <FormInput
+                    label="Title Italicized Text"
+                    value={state.whyUsPage?.titleItalic || ""}
+                    onChange={(v) => setState({ ...state, whyUsPage: { ...state.whyUsPage, titleItalic: v } })}
+                  />
+                </div>
+
                 <h2 className="font-display text-2xl border-b border-border/60 pb-3 pt-6">Why Choose Us Pillars</h2>
                 <div className="grid gap-6 sm:grid-cols-2">
                   {state.whyUs.map((w, idx) => (
@@ -1002,14 +1025,40 @@ function AdminDashboard() {
                       onChange={(v) => setState({ ...state, projectsPage: { ...state.projectsPage, eyebrow: v } })}
                     />
                     <FormInput
-                      label="Title Line 1"
+                      label="Cover Title Normal"
                       value={state.projectsPage?.titleNormal || ""}
                       onChange={(v) => setState({ ...state, projectsPage: { ...state.projectsPage, titleNormal: v } })}
                     />
                     <FormInput
-                      label="Title Line 2 (Italic)"
+                      label="Cover Title Italic"
                       value={state.projectsPage?.titleItalic || ""}
                       onChange={(v) => setState({ ...state, projectsPage: { ...state.projectsPage, titleItalic: v } })}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-6 border-b border-border/60 pb-6">
+                  <h2 className="font-display text-2xl">Projects Showcase Section Headers (Home Page)</h2>
+                  <div className="grid gap-6 sm:grid-cols-4">
+                    <FormInput
+                      label="Showcase Eyebrow"
+                      value={state.projectsShowcase?.eyebrow || ""}
+                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, eyebrow: v } })}
+                    />
+                    <FormInput
+                      label="Showcase Title Normal"
+                      value={state.projectsShowcase?.titleNormal || ""}
+                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, titleNormal: v } })}
+                    />
+                    <FormInput
+                      label="Showcase Title Italic"
+                      value={state.projectsShowcase?.titleItalic || ""}
+                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, titleItalic: v } })}
+                    />
+                    <FormInput
+                      label="Link Index Text"
+                      value={state.projectsShowcase?.linkText || ""}
+                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, linkText: v } })}
                     />
                   </div>
                 </div>
@@ -1478,6 +1527,22 @@ function AdminDashboard() {
             {/* 7. TESTIMONIALS */}
             {activeTab === "testimonials" && (
               <div className="space-y-8">
+                <div className="space-y-6 border-b border-border/60 pb-6">
+                  <h2 className="font-display text-2xl">Testimonials Section Headers</h2>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <FormInput
+                      label="Section Eyebrow"
+                      value={state.testimonialsPage?.eyebrow || ""}
+                      onChange={(v) => setState({ ...state, testimonialsPage: { ...state.testimonialsPage, eyebrow: v } })}
+                    />
+                    <FormInput
+                      label="Section Subtitle"
+                      value={state.testimonialsPage?.subtitle || ""}
+                      onChange={(v) => setState({ ...state, testimonialsPage: { ...state.testimonialsPage, subtitle: v } })}
+                    />
+                  </div>
+                </div>
+
                 <div className="flex justify-between items-center border-b border-border/60 pb-3">
                   <h2 className="font-display text-2xl">Client Testimonials</h2>
                   <button
@@ -1710,6 +1775,231 @@ function AdminDashboard() {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {activeTab === "nav" && (
+              <div className="space-y-8">
+                <div className="flex justify-between items-center border-b border-border/60 pb-3">
+                  <h2 className="font-display text-2xl">Navigation Links Config</h2>
+                  <button
+                    onClick={() => {
+                      setState({
+                        ...state,
+                        nav: [...state.nav, { label: "New Link", to: "/contact" }]
+                      });
+                    }}
+                    className="border border-blue-600 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.2em] text-blue-500 hover:bg-blue-600 hover:text-white transition-colors"
+                  >
+                    + Add Link
+                  </button>
+                </div>
+
+                <div className="space-y-6">
+                  {state.nav.map((n, idx) => (
+                    <div key={idx} className="border border-border/40 p-6 bg-surface/35 space-y-4 relative">
+                      <button
+                        onClick={() => {
+                          const newNav = state.nav.filter((_, i) => i !== idx);
+                          setState({ ...state, nav: newNav });
+                        }}
+                        className="absolute right-4 top-4 text-xs font-mono text-red-400 hover:text-red-300"
+                      >
+                        Delete
+                      </button>
+                      <div className="grid gap-6 sm:grid-cols-2">
+                        <FormInput
+                          label="Link Label"
+                          value={n.label}
+                          onChange={(v) => {
+                            const newNav = [...state.nav];
+                            newNav[idx] = { ...newNav[idx], label: v };
+                            setState({ ...state, nav: newNav });
+                          }}
+                        />
+                        <FormInput
+                          label="Router Path (e.g. /about)"
+                          value={n.to}
+                          onChange={(v) => {
+                            const newNav = [...state.nav];
+                            newNav[idx] = { ...newNav[idx], to: v as any };
+                            setState({ ...state, nav: newNav });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "cta" && (
+              <div className="space-y-8">
+                <h2 className="font-display text-2xl border-b border-border/60 pb-3">Bottom Call-to-Action Block</h2>
+                <div className="grid gap-6 sm:grid-cols-3">
+                  <FormInput
+                    label="CTA Eyebrow"
+                    value={state.cta?.eyebrow || ""}
+                    onChange={(v) => setState({ ...state, cta: { ...state.cta, eyebrow: v } })}
+                  />
+                  <FormInput
+                    label="Title Normal Text"
+                    value={state.cta?.titleNormal || ""}
+                    onChange={(v) => setState({ ...state, cta: { ...state.cta, titleNormal: v } })}
+                  />
+                  <FormInput
+                    label="Title Italic Text"
+                    value={state.cta?.titleItalic || ""}
+                    onChange={(v) => setState({ ...state, cta: { ...state.cta, titleItalic: v } })}
+                  />
+                </div>
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <FormInput
+                    label="Primary Button Label"
+                    value={state.cta?.primaryLabel || ""}
+                    onChange={(v) => setState({ ...state, cta: { ...state.cta, primaryLabel: v } })}
+                  />
+                  <FormInput
+                    label="Primary Button Path (e.g. /contact)"
+                    value={state.cta?.primaryTo || ""}
+                    onChange={(v) => setState({ ...state, cta: { ...state.cta, primaryTo: v } })}
+                  />
+                </div>
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <FormInput
+                    label="Secondary Button Label"
+                    value={state.cta?.secondaryLabel || ""}
+                    onChange={(v) => setState({ ...state, cta: { ...state.cta, secondaryLabel: v } })}
+                  />
+                  <FormInput
+                    label="Secondary Button Href (e.g. WhatsApp Link)"
+                    value={state.cta?.secondaryHref || ""}
+                    onChange={(v) => setState({ ...state, cta: { ...state.cta, secondaryHref: v } })}
+                  />
+                </div>
+              </div>
+            )}
+
+            {activeTab === "preloader" && (
+              <div className="space-y-8">
+                <div className="flex justify-between items-center border-b border-border/60 pb-3">
+                  <h2 className="font-display text-2xl">Preloader Milestones</h2>
+                  <button
+                    onClick={() => {
+                      setState({
+                        ...state,
+                        preloader: {
+                          ...state.preloader,
+                          logs: [...(state.preloader?.logs || []), { threshold: 50, text: "loading new milestone..." }]
+                        }
+                      });
+                    }}
+                    className="border border-blue-600 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.2em] text-blue-500 hover:bg-blue-600 hover:text-white transition-colors"
+                  >
+                    + Add Milestone
+                  </button>
+                </div>
+
+                <div className="space-y-6">
+                  {(state.preloader?.logs || []).map((l, idx) => (
+                    <div key={idx} className="border border-border/40 p-6 bg-surface/35 space-y-4 relative">
+                      <button
+                        onClick={() => {
+                          const newLogs = (state.preloader?.logs || []).filter((_, i) => i !== idx);
+                          setState({
+                            ...state,
+                            preloader: { ...state.preloader, logs: newLogs }
+                          });
+                        }}
+                        className="absolute right-4 top-4 text-xs font-mono text-red-400 hover:text-red-300"
+                      >
+                        Delete
+                      </button>
+                      <div className="grid gap-6 sm:grid-cols-4">
+                        <div className="sm:col-span-1">
+                          <FormInput
+                            label="Threshold % (0 - 100)"
+                            value={String(l.threshold)}
+                            onChange={(v) => {
+                              const newLogs = [...(state.preloader?.logs || [])];
+                              newLogs[idx] = { ...newLogs[idx], threshold: Number(v) || 0 };
+                              setState({
+                                ...state,
+                                preloader: { ...state.preloader, logs: newLogs }
+                              });
+                            }}
+                          />
+                        </div>
+                        <div className="sm:col-span-3">
+                          <FormInput
+                            label="Terminal Log Message"
+                            value={l.text}
+                            onChange={(v) => {
+                              const newLogs = [...(state.preloader?.logs || [])];
+                              newLogs[idx] = { ...newLogs[idx], text: v };
+                              setState({
+                                ...state,
+                                preloader: { ...state.preloader, logs: newLogs }
+                              });
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "seo" && (
+              <div className="space-y-8">
+                <h2 className="font-display text-2xl border-b border-border/60 pb-3">Search Engine Optimization (SEO) Meta</h2>
+                
+                {Object.entries({
+                  home: "Home Page (Index)",
+                  about: "About Page",
+                  services: "Core Services",
+                  projects: "Projects Index",
+                  contact: "Contact Page"
+                }).map(([pageKey, pageLabel]) => (
+                  <div key={pageKey} className="space-y-4 border border-border/40 p-6 bg-surface/10 rounded-sm">
+                    <h3 className="font-mono text-xs uppercase tracking-[0.15em] text-gold">{pageLabel}</h3>
+                    <div className="grid gap-6">
+                      <FormInput
+                        label="Meta Title"
+                        value={state.seo?.[pageKey as keyof typeof state.seo]?.title || ""}
+                        onChange={(v) => {
+                          const pageSeo = state.seo?.[pageKey as keyof typeof state.seo] || { title: "", description: "" };
+                          setState({
+                            ...state,
+                            seo: {
+                              ...state.seo,
+                              [pageKey]: { ...pageSeo, title: v }
+                            }
+                          });
+                        }}
+                      />
+                      <div className="space-y-2">
+                        <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Meta Description</label>
+                        <textarea
+                          rows={3}
+                          value={state.seo?.[pageKey as keyof typeof state.seo]?.description || ""}
+                          onChange={(e) => {
+                            const pageSeo = state.seo?.[pageKey as keyof typeof state.seo] || { title: "", description: "" };
+                            setState({
+                              ...state,
+                              seo: {
+                                ...state.seo,
+                                [pageKey]: { ...pageSeo, description: e.target.value }
+                              }
+                            });
+                          }}
+                          className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
 

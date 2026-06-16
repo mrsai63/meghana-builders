@@ -49,16 +49,19 @@ function WhyCard({ item, index }: { item: any; index: number }) {
 
 export function WhyUs() {
   const { content } = useContent();
-  const { whyUs } = content;
+  const { whyUs, whyUsPage } = content;
 
   return (
     <section className="relative py-16 lg:py-24">
       <div className="absolute inset-0 bg-radial-gold opacity-50" />
       <div className="relative mx-auto max-w-[1600px] px-6 lg:px-12">
         <Reveal>
-          <p className="text-eyebrow">Why Meghana</p>
+          <p className="text-eyebrow">{whyUsPage.eyebrow}</p>
           <h2 className="mt-6 max-w-3xl text-display-lg text-balance">
-            Four principles. <span className="italic text-gold">Zero compromises.</span>
+            {whyUsPage.titleNormal}{" "}
+            {whyUsPage.titleItalic && (
+              <span className="italic text-gold">{whyUsPage.titleItalic}</span>
+            )}
           </h2>
         </Reveal>
         <div className="mt-20 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

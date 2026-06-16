@@ -2,15 +2,17 @@ import { useContent } from "@/lib/contentContext";
 
 export function TestimonialsMarquee() {
   const { content } = useContent();
-  const { testimonials } = content;
+  const { testimonials, testimonialsPage } = content;
   const loop = [...testimonials, ...testimonials];
   return (
     <section className="relative overflow-hidden border-y border-border bg-surface py-16 lg:py-20">
       <div className="mb-12 flex items-baseline justify-between px-6 lg:px-12">
-        <p className="text-eyebrow">Client Stories</p>
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground hidden sm:block">
-          — voices from completed homes
-        </p>
+        <p className="text-eyebrow">{testimonialsPage.eyebrow}</p>
+        {testimonialsPage.subtitle && (
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground hidden sm:block">
+            {testimonialsPage.subtitle}
+          </p>
+        )}
       </div>
       <div className="relative">
         <div className="marquee-track flex w-max gap-6">
