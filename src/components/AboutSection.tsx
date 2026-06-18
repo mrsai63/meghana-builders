@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useContent } from "@/lib/contentContext";
-import { Reveal, RevealText } from "./Reveal";
+import { Reveal, RevealText, StaggerContainer, StaggerItem } from "./Reveal";
 import { ikUrl } from "@/lib/imagekit";
 
 export function AboutSection() {
@@ -14,7 +14,7 @@ export function AboutSection() {
   const imgScale = useTransform(scrollYProgress, [0, 1], [1.15, 1]);
 
   return (
-    <section ref={ref} className="relative overflow-hidden py-16 lg:py-24">
+    <section ref={ref} className="relative overflow-hidden py-10 lg:py-14">
       <div className="mx-auto grid max-w-[1600px] gap-16 px-6 lg:grid-cols-12 lg:gap-24 lg:px-12">
         <div className="lg:col-span-5">
           <div className="relative aspect-[3/4] overflow-hidden">
@@ -32,7 +32,7 @@ export function AboutSection() {
           </div>
           <Reveal delay={0.2}>
             <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
-              — Begumpet Studio, Hyderabad
+              — {about.studioLocation || "Begumpet Studio, Hyderabad"}
             </p>
           </Reveal>
         </div>
@@ -50,16 +50,16 @@ export function AboutSection() {
             ))}
           </div>
 
-          <div className="mt-16 grid gap-10 sm:grid-cols-2">
+          <StaggerContainer className="mt-16 grid gap-10 sm:grid-cols-2">
             {about.pillars.map((p, i) => (
-              <Reveal key={p.title} delay={0.2 + i * 0.1}>
+              <StaggerItem key={p.title} direction="up">
                 <div className="border-t border-gold pt-6">
                   <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-gold">{p.title}</p>
                   <p className="mt-4 text-sm text-foreground/90 text-pretty">{p.body}</p>
                 </div>
-              </Reveal>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </div>
     </section>

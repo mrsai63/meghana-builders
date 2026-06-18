@@ -1,37 +1,16 @@
 import { motion } from "framer-motion";
 import { Reveal, RevealText } from "./Reveal";
-
-interface Leader {
-  name: string;
-  role: string;
-  bio: string;
-  image: string;
-}
+import { useContent } from "@/lib/contentContext";
+import { ikUrl } from "@/lib/imagekit";
 
 export function LeadershipSection() {
-  const leaders: Leader[] = [
-    {
-      name: "Mr. Manikanth Kondapally",
-      role: "Founder & Chairman",
-      bio: "Driving the vision of Meghana Builders since 2018 with a dedication to structural honesty, long-term covenant value, and premium engineering standards.",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=600&h=800",
-    },
-    {
-      name: "Ar. Ananya Sen",
-      role: "Head of Architecture",
-      bio: "Modernist architect specializing in spatial efficiency, natural light mapping, and contemporary facade design that integrates local materials.",
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=600&h=800",
-    },
-    {
-      name: "Er. Vikram Aditya",
-      role: "Director of Engineering",
-      bio: "Structural engineer with over 12 years of experience in heavy infrastructure, seismic design, and smart project management execution.",
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=600&h=800",
-    },
-  ];
+  const { content } = useContent();
+  const { leaders } = content;
+
+  if (!leaders || leaders.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden py-24 lg:py-36 border-t border-border/60">
+    <section className="relative overflow-hidden py-12 lg:py-16 border-t border-border/60">
       <div className="absolute inset-0 grid-overlay opacity-15 pointer-events-none" />
       
       <div className="mx-auto max-w-[1600px] px-6 lg:px-12">
@@ -53,18 +32,18 @@ export function LeadershipSection() {
           {leaders.map((l, i) => (
             <motion.div
               key={l.name}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 40, scale: 0.95 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: false, margin: "-40px" }}
-              transition={{ duration: 0.8, delay: i * 0.1, ease: [0.7, 0, 0.2, 1] }}
+              transition={{ duration: 0.8, delay: i * 0.1, ease: [0.215, 0.61, 0.355, 1] }}
               className="group relative border border-border/80 bg-surface/20 p-5 backdrop-blur hover:border-gold/30 transition-all duration-500"
             >
               {/* Leader Image */}
               <div className="relative aspect-[4/5] overflow-hidden">
                 <img
-                  src={l.image}
+                  src={ikUrl(l.image, { quality: 80 })}
                   alt={l.name}
-                  className="h-full w-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-700 ease-[0.7, 0, 0.2, 1] group-hover:scale-105"
+                  className="h-full w-full object-cover transition-all duration-700 ease-[0.7, 0, 0.2, 1] group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-60" />
               </div>

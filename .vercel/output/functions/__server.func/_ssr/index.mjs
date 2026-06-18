@@ -53,7 +53,7 @@ function renderErrorPage() {
 let serverEntryPromise;
 async function getServerEntry() {
   if (!serverEntryPromise) {
-    serverEntryPromise = import("./server-DuDz3YCy.mjs").then((n) => n.s).then(
+    serverEntryPromise = import("./server-9JTN2Tli.mjs").then((n) => n.s).then(
       (m) => m.default ?? m
     );
   }

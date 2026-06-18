@@ -8426,6 +8426,10 @@ function push(parent, value) {
   thenablePushRef.catch = promise.then.bind(promise, void 0);
   return thenablePushRef;
 }
+function remove(ref2) {
+  validateWritablePath("remove", ref2._path);
+  return set(ref2, null);
+}
 function set(ref2, value) {
   ref2 = getModularInstance(ref2);
   validateWritablePath("set", ref2._path);
@@ -8700,6 +8704,7 @@ registerDatabase("node");
 export {
   getDatabase as a,
   serverTimestamp as b,
+  remove as c,
   get as g,
   onValue as o,
   push as p,

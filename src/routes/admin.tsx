@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { useContent, type SiteContent, defaultContent } from "@/lib/contentContext";
 import { imageKitConfig } from "@/lib/imagekit";
 import { getImageKitAuthSignature } from "@/lib/api/imagekit-auth";
+import { database } from "@/lib/firebase";
+import { ref, onValue, remove } from "firebase/database";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -14,15 +16,25 @@ export const Route = createFileRoute("/admin")({
   component: AdminDashboard,
 });
 
-type TabType = "general" | "nav" | "hero" | "about" | "stats" | "projects" | "services" | "testimonials" | "contact" | "faqs" | "cta" | "preloader" | "seo";
+type TabType = "home" | "about" | "services" | "projects" | "contact" | "blogs" | "general" | "nav" | "footer" | "preloader" | "seo" | "enquiries";
 
 function AdminDashboard() {
   const { content, saveContent, loading } = useContent();
   const [password, setPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabType>("general");
+  const [activeTab, setActiveTab] = useState<TabType>("home");
   const [state, setState] = useState<SiteContent>(defaultContent);
   const [saving, setSaving] = useState(false);
+  const [enquiries, setEnquiries] = useState<Record<string, any>>({});
+
+  // Live-listen to enquiries from Firebase
+  useEffect(() => {
+    const enquiriesRef = ref(database, "siteContent/enquiries");
+    const unsub = onValue(enquiriesRef, (snap) => {
+      setEnquiries(snap.val() || {});
+    });
+    return () => unsub();
+  }, []);
 
   // Sync state once content is fetched
   useEffect(() => {
@@ -129,43 +141,583 @@ function AdminDashboard() {
         {/* Layout */}
         <div className="mt-12 grid gap-10 lg:grid-cols-12">
           
-          {/* Tabs */}
-          <div className="lg:col-span-3 space-y-1">
-            {[
-              { id: "general", label: "Branding & General" },
-              { id: "nav", label: "Header Navigation" },
-              { id: "hero", label: "Hero Banner" },
-              { id: "about", label: "Studio & Chairman" },
-              { id: "stats", label: "Stats & Why Us" },
-              { id: "projects", label: "Projects Inventory" },
-              { id: "services", label: "Core Services" },
-              { id: "testimonials", label: "Testimonials" },
-              { id: "contact", label: "Contact Page" },
-              { id: "faqs", label: "FAQs" },
-              { id: "cta", label: "Bottom CTA Block" },
-              { id: "preloader", label: "Preloader Milestones" },
-              { id: "seo", label: "SEO Metadata" },
-            ].map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id as TabType)}
-                className={`w-full text-left px-6 py-4 font-mono text-xs uppercase tracking-[0.15em] border-l-2 transition-colors ${
-                  activeTab === t.id
-                    ? "border-gold bg-surface/50 text-foreground"
-                    : "border-border/20 text-muted-foreground hover:text-foreground hover:bg-surface/20"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+          {/* Sticky Sidebar Navigation */}
+          <div className="lg:col-span-3 lg:sticky lg:top-28 h-fit space-y-1 border border-border bg-surface/10 p-5 backdrop-blur-md rounded-sm">
+            <div className="px-4 pb-2 border-b border-border/40 mb-3">
+              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-gold/80 font-semibold">Console Blueprint</span>
+            </div>
+            <div className="space-y-1 max-h-[72vh] overflow-y-auto pr-1 scrollbar-thin">
+              {[
+                { id: "home", label: "Home Page" },
+                { id: "about", label: "About Page" },
+                { id: "services", label: "Services Page" },
+                { id: "projects", label: "Projects Page" },
+                { id: "contact", label: "Contact Page" },
+                { id: "enquiries", label: "Enquiries", badge: Object.keys(enquiries).length },
+                { id: "blogs", label: "Blog Posts" },
+                { id: "general", label: "Global Settings" },
+                { id: "nav", label: "Header Navigation" },
+                { id: "footer", label: "Footer Settings" },
+                { id: "preloader", label: "Preloader Milestones" },
+                { id: "seo", label: "SEO Metadata" },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setActiveTab(t.id as TabType)}
+                  className={`w-full text-left px-4 py-3 font-mono text-[11px] uppercase tracking-[0.15em] border-l-2 transition-all rounded-sm flex items-center justify-between ${
+                    activeTab === t.id
+                      ? "border-gold bg-blue-500/10 text-gold font-medium pl-5 shadow-sm"
+                      : "border-border/10 text-muted-foreground hover:text-foreground hover:bg-surface/30 hover:pl-5"
+                  }`}
+                >
+                  <span>{t.label}</span>
+                  {(t as any).badge > 0 && (
+                    <span className="ml-2 flex h-5 w-5 items-center justify-center rounded-full bg-gold text-background text-[9px] font-bold">
+                      {(t as any).badge}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Editor Container */}
           <div className="lg:col-span-9 border border-border bg-surface/20 p-8 lg:p-12 backdrop-blur">
             
+            {/* 0. HOME PAGE TAB */}
+            {activeTab === "home" && (
+              <div className="space-y-8 max-h-[80vh] overflow-y-auto pr-4">
+                {/* 1. Hero Section Banner */}
+                <div className="space-y-6 border-b border-border/60 pb-6">
+                  <h2 className="font-display text-2xl text-gold font-semibold">1. Hero Section Banner</h2>
+                  
+                  <FormInput
+                    label="Eyebrow Text"
+                    value={state.hero.eyebrow}
+                    onChange={(v) => setState({
+                      ...state,
+                      hero: { ...state.hero, eyebrow: v }
+                    })}
+                  />
+
+                  <div className="space-y-2">
+                    <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Title Lines (One per line)</label>
+                    <textarea
+                      rows={4}
+                      value={state.hero.titleLines.join("\n")}
+                      onChange={(e) => setState({
+                        ...state,
+                        hero: { ...state.hero, titleLines: e.target.value.split("\n") }
+                      })}
+                      className="w-full border border-border bg-surface/40 p-4 font-mono text-sm outline-none focus:border-gold"
+                    />
+                  </div>
+
+                  <FormInput
+                    label="Subtitle Text"
+                    value={state.hero.subtitle}
+                    onChange={(v) => setState({
+                      ...state,
+                      hero: { ...state.hero, subtitle: v }
+                    })}
+                  />
+
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <FormInput
+                      label="Primary CTA Label"
+                      value={state.hero.primaryCta.label}
+                      onChange={(v) => setState({
+                        ...state,
+                        hero: {
+                          ...state.hero,
+                          primaryCta: { ...state.hero.primaryCta, label: v }
+                        }
+                      })}
+                    />
+                    <FormInput
+                      label="Secondary CTA Label"
+                      value={state.hero.secondaryCta.label}
+                      onChange={(v) => setState({
+                        ...state,
+                        hero: {
+                          ...state.hero,
+                          secondaryCta: { ...state.hero.secondaryCta, label: v }
+                        }
+                      })}
+                    />
+                  </div>
+
+                  <div className="space-y-6 border-t border-border/60 pt-6">
+                    <h3 className="font-mono text-xs uppercase tracking-[0.1em] text-gold">Background Media Setup</h3>
+                    
+                    <div className="flex gap-6 items-center">
+                      <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">Media Type:</span>
+                      <label className="flex items-center gap-2 cursor-pointer font-mono text-xs">
+                        <input
+                          type="radio"
+                          name="heroBgType"
+                          checked={state.hero.backgroundType !== "video"}
+                          onChange={() => setState({
+                            ...state,
+                            hero: { ...state.hero, backgroundType: "image" }
+                          })}
+                          className="accent-gold"
+                        />
+                        Static Image
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer font-mono text-xs">
+                        <input
+                          type="radio"
+                          name="heroBgType"
+                          checked={state.hero.backgroundType === "video"}
+                          onChange={() => setState({
+                            ...state,
+                            hero: { ...state.hero, backgroundType: "video" }
+                          })}
+                          className="accent-gold"
+                        />
+                        Looping Video
+                      </label>
+                    </div>
+
+                    {state.hero.backgroundType === "video" ? (
+                      <div className="space-y-6">
+                        <MediaUpload
+                          label="Background Video (MP4 / WebM)"
+                          value={state.hero.videoUrl || ""}
+                          onChange={(v) => setState({
+                            ...state,
+                            hero: { ...state.hero, videoUrl: v }
+                          })}
+                        />
+                        <MediaUpload
+                          label="Fallback Background Image"
+                          value={state.hero.image}
+                          onChange={(v) => setState({
+                            ...state,
+                            hero: { ...state.hero, image: v }
+                          })}
+                        />
+                      </div>
+                    ) : (
+                      <MediaUpload
+                        label="Background Banner Image"
+                        value={state.hero.image}
+                        onChange={(v) => setState({
+                          ...state,
+                          hero: { ...state.hero, image: v }
+                        })}
+                      />
+                    )}
+
+                    <div className="grid gap-6 sm:grid-cols-2 pt-4">
+                      <RangeInput
+                        label="Background Media Opacity (Visibility)"
+                        value={state.hero.videoOpacity !== undefined ? state.hero.videoOpacity : 100}
+                        onChange={(v) => setState({
+                          ...state,
+                          hero: { ...state.hero, videoOpacity: v }
+                        })}
+                      />
+                      <RangeInput
+                        label="Dark Tint Overlay Opacity"
+                        value={state.hero.overlayOpacity !== undefined ? state.hero.overlayOpacity : 30}
+                        onChange={(v) => setState({
+                          ...state,
+                          hero: { ...state.hero, overlayOpacity: v }
+                        })}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Value Stats Strip */}
+                <div className="space-y-6 border-b border-border/60 pb-6">
+                  <h2 className="font-display text-2xl text-gold font-semibold">2. Value Stats Strip</h2>
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    {state.stats.map((s, idx) => (
+                      <div key={idx} className="border border-border/40 p-4 bg-surface/35 space-y-4">
+                        <span className="font-mono text-xs text-gold">Stat 0{idx + 1}</span>
+                        <FormInput
+                          label="Numerical Value"
+                          value={String(s.value)}
+                          onChange={(v) => {
+                            const newStats = [...state.stats];
+                            newStats[idx] = { ...newStats[idx], value: Number(v) || 0 };
+                            setState({ ...state, stats: newStats });
+                          }}
+                        />
+                        <FormInput
+                          label="Suffix (e.g. +, yrs, M)"
+                          value={s.suffix}
+                          onChange={(v) => {
+                            const newStats = [...state.stats];
+                            newStats[idx] = { ...newStats[idx], suffix: v };
+                            setState({ ...state, stats: newStats });
+                          }}
+                        />
+                        <FormInput
+                          label="Label Text"
+                          value={s.label}
+                          onChange={(v) => {
+                            const newStats = [...state.stats];
+                            newStats[idx] = { ...newStats[idx], label: v };
+                            setState({ ...state, stats: newStats });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 3. Homepage About Section */}
+                <div className="space-y-6 border-b border-border/60 pb-6 bg-blue-500/5 p-4 rounded-sm border border-border/40">
+                  <div className="flex items-center justify-between border-b border-border/40 pb-2">
+                    <h2 className="font-display text-lg text-gold font-semibold">3. Homepage About Section</h2>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">Main Landing Page</span>
+                  </div>
+                  <div className="grid gap-6 sm:grid-cols-3">
+                    <FormInput
+                      label="Homepage About Eyebrow"
+                      value={state.about.eyebrow || ""}
+                      onChange={(v) => setState({
+                        ...state,
+                        about: { ...state.about, eyebrow: v }
+                      })}
+                    />
+                    <FormInput
+                      label="Homepage About Title"
+                      value={state.about.title || ""}
+                      onChange={(v) => setState({
+                        ...state,
+                        about: { ...state.about, title: v }
+                      })}
+                    />
+                    <FormInput
+                      label="Studio Location Label"
+                      value={state.about.studioLocation || ""}
+                      onChange={(v) => setState({
+                        ...state,
+                        about: { ...state.about, studioLocation: v }
+                      })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">About Paragraphs (One per line)</label>
+                    <textarea
+                      rows={4}
+                      value={state.about.body.join("\n")}
+                      onChange={(e) => setState({
+                        ...state,
+                        about: { ...state.about, body: e.target.value.split("\n") }
+                      })}
+                      className="w-full border border-border bg-surface/40 p-4 font-mono text-sm outline-none focus:border-gold"
+                    />
+                  </div>
+                  <MediaUpload
+                    label="Homepage About Image"
+                    value={state.about.image}
+                    onChange={(v) => setState({
+                      ...state,
+                      about: { ...state.about, image: v }
+                    })}
+                  />
+                </div>
+
+                {/* 4. Chairman's Note */}
+                <div className="space-y-6 border-b border-border/60 pb-6">
+                  <h2 className="font-display text-2xl text-gold font-semibold">4. Homepage Chairman's Note</h2>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <FormInput
+                      label="Chairman Eyebrow"
+                      value={state.chairman?.eyebrow || ""}
+                      onChange={(v) => setState({
+                        ...state,
+                        chairman: { ...state.chairman, eyebrow: v }
+                      })}
+                    />
+                    <FormInput
+                      label="Chairman Name"
+                      value={state.chairman?.name || ""}
+                      onChange={(v) => setState({
+                        ...state,
+                        chairman: { ...state.chairman, name: v }
+                      })}
+                    />
+                  </div>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <FormInput
+                      label="Chairman Title"
+                      value={state.chairman?.title || ""}
+                      onChange={(v) => setState({
+                        ...state,
+                        chairman: { ...state.chairman, title: v }
+                      })}
+                    />
+                    <FormInput
+                      label="Chairman Quote"
+                      value={state.chairman?.quote || ""}
+                      onChange={(v) => setState({
+                        ...state,
+                        chairman: { ...state.chairman, quote: v }
+                      })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Chairman Message</label>
+                    <textarea
+                      rows={4}
+                      value={state.chairman?.message || ""}
+                      onChange={(e) => setState({
+                        ...state,
+                        chairman: { ...state.chairman, message: e.target.value }
+                      })}
+                      className="w-full border border-border bg-surface/40 p-4 font-display text-sm outline-none focus:border-gold"
+                    />
+                  </div>
+                  <MediaUpload
+                    label="Chairman Photo"
+                    value={state.chairman?.image || ""}
+                    onChange={(v) => setState({
+                      ...state,
+                      chairman: { ...state.chairman, image: v }
+                    })}
+                  />
+                </div>
+
+                {/* 5. Projects Showcase Section Headers */}
+                <div className="space-y-6 border-b border-border/60 pb-6">
+                  <h2 className="font-display text-2xl text-gold font-semibold">5. Projects Showcase Headers</h2>
+                  <div className="grid gap-6 sm:grid-cols-4">
+                    <FormInput
+                      label="Showcase Eyebrow"
+                      value={state.projectsShowcase?.eyebrow || ""}
+                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, eyebrow: v } })}
+                    />
+                    <FormInput
+                      label="Showcase Title Normal"
+                      value={state.projectsShowcase?.titleNormal || ""}
+                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, titleNormal: v } })}
+                    />
+                    <FormInput
+                      label="Showcase Title Italic"
+                      value={state.projectsShowcase?.titleItalic || ""}
+                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, titleItalic: v } })}
+                    />
+                    <FormInput
+                      label="Link Index Text"
+                      value={state.projectsShowcase?.linkText || ""}
+                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, linkText: v } })}
+                    />
+                  </div>
+                </div>
+
+                {/* 6. Why Choose Us Section Headers & Pillars */}
+                <div className="space-y-6 border-b border-border/60 pb-6">
+                  <h2 className="font-display text-2xl text-gold font-semibold">6. Why Choose Us Section</h2>
+                  
+                  <div className="grid gap-6 sm:grid-cols-3 mb-6">
+                    <FormInput
+                      label="Section Eyebrow"
+                      value={state.whyUsPage?.eyebrow || ""}
+                      onChange={(v) => setState({ ...state, whyUsPage: { ...state.whyUsPage, eyebrow: v } })}
+                    />
+                    <FormInput
+                      label="Title Normal Text"
+                      value={state.whyUsPage?.titleNormal || ""}
+                      onChange={(v) => setState({ ...state, whyUsPage: { ...state.whyUsPage, titleNormal: v } })}
+                    />
+                    <FormInput
+                      label="Title Italicized Text"
+                      value={state.whyUsPage?.titleItalic || ""}
+                      onChange={(v) => setState({ ...state, whyUsPage: { ...state.whyUsPage, titleItalic: v } })}
+                    />
+                  </div>
+
+                  <h3 className="font-mono text-xs uppercase tracking-[0.1em] text-gold mb-4">Why Choose Us Pillars</h3>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    {state.whyUs.map((w, idx) => (
+                      <div key={idx} className="border border-border/40 p-6 bg-surface/35 space-y-4">
+                        <FormInput
+                          label="Column Number (e.g. 01)"
+                          value={w.num}
+                          onChange={(v) => {
+                            const newWhy = [...state.whyUs];
+                            newWhy[idx] = { ...newWhy[idx], num: v };
+                            setState({ ...state, whyUs: newWhy });
+                          }}
+                        />
+                        <FormInput
+                          label="Pillar Header"
+                          value={w.title}
+                          onChange={(v) => {
+                            const newWhy = [...state.whyUs];
+                            newWhy[idx] = { ...newWhy[idx], title: v };
+                            setState({ ...state, whyUs: newWhy });
+                          }}
+                        />
+                        <div className="space-y-2">
+                          <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Pillar Description</label>
+                          <textarea
+                            rows={3}
+                            value={w.body}
+                            onChange={(e) => {
+                              const newWhy = [...state.whyUs];
+                              newWhy[idx] = { ...newWhy[idx], body: e.target.value };
+                              setState({ ...state, whyUs: newWhy });
+                            }}
+                            className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
+                          />
+                        </div>
+                        <MediaUpload
+                          label="Pillar Cover Image"
+                          value={w.image || ""}
+                          onChange={(v) => {
+                            const newWhy = [...state.whyUs];
+                            newWhy[idx] = { ...newWhy[idx], image: v };
+                            setState({ ...state, whyUs: newWhy });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 7. Testimonials */}
+                <div className="space-y-6 border-b border-border/60 pb-6">
+                  <h2 className="font-display text-2xl text-gold font-semibold">7. Testimonials Section</h2>
+                  
+                  <div className="grid gap-6 sm:grid-cols-2 mb-6">
+                    <FormInput
+                      label="Section Eyebrow"
+                      value={state.testimonialsPage?.eyebrow || ""}
+                      onChange={(v) => setState({ ...state, testimonialsPage: { ...state.testimonialsPage, eyebrow: v } })}
+                    />
+                    <FormInput
+                      label="Section Subtitle"
+                      value={state.testimonialsPage?.subtitle || ""}
+                      onChange={(v) => setState({ ...state, testimonialsPage: { ...state.testimonialsPage, subtitle: v } })}
+                    />
+                  </div>
+
+                  <div className="flex justify-between items-center border-b border-border/40 pb-3 mb-4">
+                    <h3 className="font-mono text-xs uppercase tracking-[0.1em] text-gold">Client Reviews</h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setState({
+                          ...state,
+                          testimonials: [...state.testimonials, { name: "Client Name", role: "Role", body: "Client review body." }]
+                        });
+                      }}
+                      className="border border-blue-600 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.2em] text-blue-500 hover:bg-blue-600 hover:text-white transition-colors"
+                    >
+                      + Add Testimonial
+                    </button>
+                  </div>
+
+                  <div className="space-y-6">
+                    {state.testimonials.map((t, idx) => (
+                      <div key={idx} className="border border-border/40 p-6 bg-surface/35 space-y-4 relative">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newTest = state.testimonials.filter((_, i) => i !== idx);
+                            setState({ ...state, testimonials: newTest });
+                          }}
+                          className="absolute right-4 top-4 text-xs font-mono text-red-400 hover:text-red-300"
+                        >
+                          Delete
+                        </button>
+                        <div className="grid gap-6 sm:grid-cols-2">
+                          <FormInput
+                            label="Client Name"
+                            value={t.name}
+                            onChange={(v) => {
+                              const newTest = [...state.testimonials];
+                              newTest[idx] = { ...newTest[idx], name: v };
+                              setState({ ...state, testimonials: newTest });
+                            }}
+                          />
+                          <FormInput
+                            label="Client Role (e.g., Homeowner)"
+                            value={t.role}
+                            onChange={(v) => {
+                              const newTest = [...state.testimonials];
+                              newTest[idx] = { ...newTest[idx], role: v };
+                              setState({ ...state, testimonials: newTest });
+                            }}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Testimonial Quote</label>
+                          <textarea
+                            rows={3}
+                            value={t.body}
+                            onChange={(e) => {
+                              const newTest = [...state.testimonials];
+                              newTest[idx] = { ...newTest[idx], body: e.target.value };
+                              setState({ ...state, testimonials: newTest });
+                            }}
+                            className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 8. Bottom Call-to-Action Block */}
+                <div className="space-y-6">
+                  <h2 className="font-display text-2xl text-gold font-semibold">8. Bottom Call-to-Action Block</h2>
+                  <div className="grid gap-6 sm:grid-cols-3">
+                    <FormInput
+                      label="CTA Eyebrow"
+                      value={state.cta?.eyebrow || ""}
+                      onChange={(v) => setState({ ...state, cta: { ...state.cta, eyebrow: v } })}
+                    />
+                    <FormInput
+                      label="Title Normal Text"
+                      value={state.cta?.titleNormal || ""}
+                      onChange={(v) => setState({ ...state, cta: { ...state.cta, titleNormal: v } })}
+                    />
+                    <FormInput
+                      label="Title Italic Text"
+                      value={state.cta?.titleItalic || ""}
+                      onChange={(v) => setState({ ...state, cta: { ...state.cta, titleItalic: v } })}
+                    />
+                  </div>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <FormInput
+                      label="Primary Button Label"
+                      value={state.cta?.primaryLabel || ""}
+                      onChange={(v) => setState({ ...state, cta: { ...state.cta, primaryLabel: v } })}
+                    />
+                    <FormInput
+                      label="Primary Button Path (e.g. /contact)"
+                      value={state.cta?.primaryTo || ""}
+                      onChange={(v) => setState({ ...state, cta: { ...state.cta, primaryTo: v } })}
+                    />
+                  </div>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <FormInput
+                      label="Secondary Button Label"
+                      value={state.cta?.secondaryLabel || ""}
+                      onChange={(v) => setState({ ...state, cta: { ...state.cta, secondaryLabel: v } })}
+                    />
+                    <FormInput
+                      label="Secondary Button Href (e.g. WhatsApp Link)"
+                      value={state.cta?.secondaryHref || ""}
+                      onChange={(v) => setState({ ...state, cta: { ...state.cta, secondaryHref: v } })}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* 1. GENERAL TAB */}
             {activeTab === "general" && (
-              <div className="space-y-8">
+              <div className="space-y-8 max-h-[80vh] overflow-y-auto pr-4">
                 <h2 className="font-display text-2xl border-b border-border/60 pb-3">Company Metadata</h2>
                 
                 <div className="grid gap-6 sm:grid-cols-2">
@@ -295,133 +847,73 @@ function AdminDashboard() {
                     ))}
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* 2. HERO TAB */}
-            {activeTab === "hero" && (
-              <div className="space-y-8">
-                <h2 className="font-display text-2xl border-b border-border/60 pb-3">Hero Section Banner</h2>
-                
-                <FormInput
-                  label="Eyebrow Text"
-                  value={state.hero.eyebrow}
-                  onChange={(v) => setState({
-                    ...state,
-                    hero: { ...state.hero, eyebrow: v }
-                  })}
-                />
-
-                <div className="space-y-2">
-                  <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Title Lines (One per line)</label>
-                  <textarea
-                    rows={4}
-                    value={state.hero.titleLines.join("\n")}
-                    onChange={(e) => setState({
-                      ...state,
-                      hero: { ...state.hero, titleLines: e.target.value.split("\n") }
-                    })}
-                    className="w-full border border-border bg-surface/40 p-4 font-mono text-sm outline-none focus:border-gold"
-                  />
-                </div>
-
-                <FormInput
-                  label="Subtitle Text"
-                  value={state.hero.subtitle}
-                  onChange={(v) => setState({
-                    ...state,
-                    hero: { ...state.hero, subtitle: v }
-                  })}
-                />
-
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <FormInput
-                    label="Primary CTA Label"
-                    value={state.hero.primaryCta.label}
-                    onChange={(v) => setState({
-                      ...state,
-                      hero: {
-                        ...state.hero,
-                        primaryCta: { ...state.hero.primaryCta, label: v }
-                      }
-                    })}
-                  />
-                  <FormInput
-                    label="Secondary CTA Label"
-                    value={state.hero.secondaryCta.label}
-                    onChange={(v) => setState({
-                      ...state,
-                      hero: {
-                        ...state.hero,
-                        secondaryCta: { ...state.hero.secondaryCta, label: v }
-                      }
-                    })}
-                  />
-                </div>
-
+                {/* Client Logos & Partners */}
                 <div className="space-y-6 border-t border-border/60 pt-6">
-                  <h3 className="font-mono text-xs uppercase tracking-[0.1em] text-gold">Background Media Setup</h3>
-                  
-                  <div className="flex gap-6 items-center">
-                    <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">Media Type:</span>
-                    <label className="flex items-center gap-2 cursor-pointer font-mono text-xs">
-                      <input
-                        type="radio"
-                        name="heroBgType"
-                        checked={state.hero.backgroundType !== "video"}
-                        onChange={() => setState({
+                  <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                    <h2 className="font-display text-2xl font-semibold text-gold">Client Logos & Partners</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newPartner = {
+                          name: "New Partner",
+                          logo: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=200&h=100"
+                        };
+                        setState({
                           ...state,
-                          hero: { ...state.hero, backgroundType: "image" }
-                        })}
-                        className="accent-gold"
-                      />
-                      Static Image
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer font-mono text-xs">
-                      <input
-                        type="radio"
-                        name="heroBgType"
-                        checked={state.hero.backgroundType === "video"}
-                        onChange={() => setState({
-                          ...state,
-                          hero: { ...state.hero, backgroundType: "video" }
-                        })}
-                        className="accent-gold"
-                      />
-                      Looping Video
-                    </label>
+                          partners: [...(state.partners || []), newPartner]
+                        });
+                        toast.success("New partner logo slot added to local state.");
+                      }}
+                      className="border border-gold px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-gold hover:bg-gold hover:text-background transition-colors"
+                    >
+                      + Add Partner
+                    </button>
                   </div>
 
-                  {state.hero.backgroundType === "video" ? (
-                    <div className="space-y-6">
-                      <MediaUpload
-                        label="Background Video (MP4 / WebM)"
-                        value={state.hero.videoUrl || ""}
-                        onChange={(v) => setState({
-                          ...state,
-                          hero: { ...state.hero, videoUrl: v }
-                        })}
-                      />
-                      <MediaUpload
-                        label="Fallback Background Image"
-                        value={state.hero.image}
-                        onChange={(v) => setState({
-                          ...state,
-                          hero: { ...state.hero, image: v }
-                        })}
-                      />
-                    </div>
-                  ) : (
-                    <MediaUpload
-                      label="Background Banner Image"
-                      value={state.hero.image}
-                      onChange={(v) => setState({
-                        ...state,
-                        hero: { ...state.hero, image: v }
-                      })}
-                    />
-                  )}
+                  <div className="grid gap-6 sm:grid-cols-3">
+                    {(state.partners || []).map((partner, idx) => (
+                      <div key={partner.name + idx} className="border border-border/60 p-4 bg-surface/10 space-y-4 relative">
+                        <div className="flex items-center justify-between border-b border-border/40 pb-2">
+                          <span className="font-mono text-xs text-gold">Partner #{idx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setState({
+                                ...state,
+                                partners: state.partners.filter((_, i) => i !== idx)
+                              });
+                              toast.info("Partner slot removed.");
+                            }}
+                            className="text-[10px] font-mono text-red-400 hover:text-red-300"
+                          >
+                            Remove
+                          </button>
+                        </div>
+
+                        <FormInput
+                          label="Partner Name"
+                          value={partner.name}
+                          onChange={(v) => {
+                            const updated = [...state.partners];
+                            updated[idx] = { ...partner, name: v };
+                            setState({ ...state, partners: updated });
+                          }}
+                        />
+
+                        <MediaUpload
+                          label="Partner Logo"
+                          value={partner.logo}
+                          onChange={(v) => {
+                            const updated = [...state.partners];
+                            updated[idx] = { ...partner, logo: v };
+                            setState({ ...state, partners: updated });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
+
               </div>
             )}
 
@@ -453,6 +945,22 @@ function AdminDashboard() {
                     onChange={(v) => setState({
                       ...state,
                       about: { ...state.about, headerSubtitle: v }
+                    })}
+                  />
+                  <FormInput
+                    label="Studio Location Label"
+                    value={state.about.studioLocation || ""}
+                    onChange={(v) => setState({
+                      ...state,
+                      about: { ...state.about, studioLocation: v }
+                    })}
+                  />
+                  <MediaUpload
+                    label="Header Background Cover Image"
+                    value={state.about.imageBanner || ""}
+                    onChange={(v) => setState({
+                      ...state,
+                      about: { ...state.about, imageBanner: v }
                     })}
                   />
                 </div>
@@ -621,45 +1129,47 @@ function AdminDashboard() {
                     <div className="grid gap-6 sm:grid-cols-3">
                       {(state.about.aboutChairman?.values || []).map((val, idx) => (
                         <div key={idx} className="space-y-4 border border-border/60 p-4 bg-surface/20">
-                          <FormInput
-                            label={`Value ${idx + 1} Title`}
-                            value={val.title}
-                            onChange={(v) => {
-                              const newVals = [...(state.about.aboutChairman?.values || [])];
-                              newVals[idx] = { ...newVals[idx], title: v };
-                              setState({
-                                ...state,
-                                about: {
-                                  ...state.about,
-                                  aboutChairman: { ...state.about.aboutChairman, values: newVals }
-                                }
-                              });
-                            }}
-                          />
-                          <div className="space-y-2">
-                            <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Value {idx + 1} Description</label>
-                            <textarea
-                              rows={3}
-                              value={val.desc}
-                              onChange={(e) => {
-                                const newVals = [...(state.about.aboutChairman?.values || [])];
-                                newVals[idx] = { ...newVals[idx], desc: e.target.value };
-                                setState({
-                                  ...state,
-                                  about: {
-                                    ...state.about,
-                                    aboutChairman: { ...state.about.aboutChairman, values: newVals }
-                                  }
-                                });
-                              }}
-                              className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
-                            />
-                          </div>
+                           <FormInput
+                             label={`Value ${idx + 1} Title`}
+                             value={val.title}
+                             onChange={(v) => {
+                               const newVals = [...(state.about.aboutChairman?.values || [])];
+                               newVals[idx] = { ...newVals[idx], title: v };
+                               setState({
+                                 ...state,
+                                 about: {
+                                   ...state.about,
+                                   aboutChairman: { ...state.about.aboutChairman, values: newVals }
+                                 }
+                               });
+                             }}
+                           />
+                           <div className="space-y-2">
+                             <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Value {idx + 1} Description</label>
+                             <textarea
+                               rows={3}
+                               value={val.desc}
+                               onChange={(e) => {
+                                 const newVals = [...(state.about.aboutChairman?.values || [])];
+                                 newVals[idx] = { ...newVals[idx], desc: e.target.value };
+                                 setState({
+                                   ...state,
+                                   about: {
+                                     ...state.about,
+                                     aboutChairman: { ...state.about.aboutChairman, values: newVals }
+                                   }
+                                 });
+                               }}
+                               className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
+                             />
+                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
                 </div>
+
+
 
                 {/* 4. Atelier Philosophy */}
                 <div className="space-y-6 border-b border-border/60 pb-6">
@@ -910,105 +1420,98 @@ function AdminDashboard() {
                   </div>
                 </div>
 
-              </div>
-            )}
+                {/* 6. Team Members & Leadership */}
+                <div className="space-y-6 border-t border-border/60 pt-6">
+                  <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                    <h2 className="font-display text-2xl">Team Members & Leadership</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newLeader = {
+                          name: "New Leader",
+                          role: "Executive Developer",
+                          bio: "Leader bio and historical background.",
+                          image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=600&h=800"
+                        };
+                        setState({
+                          ...state,
+                          leaders: [...(state.leaders || []), newLeader]
+                        });
+                        toast.success("New team member added to local state. Save changes to sync.");
+                      }}
+                      className="border border-gold px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-gold hover:bg-gold hover:text-background transition-colors"
+                    >
+                      + Add Member
+                    </button>
+                  </div>
 
-            {/* 4. STATS & WHY US */}
-            {activeTab === "stats" && (
-              <div className="space-y-8">
-                <h2 className="font-display text-2xl border-b border-border/60 pb-3">Value Stats Strip</h2>
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                  {state.stats.map((s, idx) => (
-                    <div key={idx} className="border border-border/40 p-4 bg-surface/35 space-y-4">
-                      <span className="font-mono text-xs text-gold">Stat 0{idx + 1}</span>
-                      <FormInput
-                        label="Numerical Value"
-                        value={String(s.value)}
-                        onChange={(v) => {
-                          const newStats = [...state.stats];
-                          newStats[idx] = { ...newStats[idx], value: Number(v) || 0 };
-                          setState({ ...state, stats: newStats });
-                        }}
-                      />
-                      <FormInput
-                        label="Suffix (e.g. +, yrs, M)"
-                        value={s.suffix}
-                        onChange={(v) => {
-                          const newStats = [...state.stats];
-                          newStats[idx] = { ...newStats[idx], suffix: v };
-                          setState({ ...state, stats: newStats });
-                        }}
-                      />
-                      <FormInput
-                        label="Label Text"
-                        value={s.label}
-                        onChange={(v) => {
-                          const newStats = [...state.stats];
-                          newStats[idx] = { ...newStats[idx], label: v };
-                          setState({ ...state, stats: newStats });
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
-
-                <h2 className="font-display text-2xl border-b border-border/60 pb-3 pt-6">Why Choose Us Section Headers</h2>
-                <div className="grid gap-6 sm:grid-cols-3">
-                  <FormInput
-                    label="Section Eyebrow"
-                    value={state.whyUsPage?.eyebrow || ""}
-                    onChange={(v) => setState({ ...state, whyUsPage: { ...state.whyUsPage, eyebrow: v } })}
-                  />
-                  <FormInput
-                    label="Title Normal Text"
-                    value={state.whyUsPage?.titleNormal || ""}
-                    onChange={(v) => setState({ ...state, whyUsPage: { ...state.whyUsPage, titleNormal: v } })}
-                  />
-                  <FormInput
-                    label="Title Italicized Text"
-                    value={state.whyUsPage?.titleItalic || ""}
-                    onChange={(v) => setState({ ...state, whyUsPage: { ...state.whyUsPage, titleItalic: v } })}
-                  />
-                </div>
-
-                <h2 className="font-display text-2xl border-b border-border/60 pb-3 pt-6">Why Choose Us Pillars</h2>
-                <div className="grid gap-6 sm:grid-cols-2">
-                  {state.whyUs.map((w, idx) => (
-                    <div key={idx} className="border border-border/40 p-6 bg-surface/35 space-y-4">
-                      <FormInput
-                        label="Column Number (e.g. 01)"
-                        value={w.num}
-                        onChange={(v) => {
-                          const newWhy = [...state.whyUs];
-                          newWhy[idx] = { ...newWhy[idx], num: v };
-                          setState({ ...state, whyUs: newWhy });
-                        }}
-                      />
-                      <FormInput
-                        label="Pillar Header"
-                        value={w.title}
-                        onChange={(v) => {
-                          const newWhy = [...state.whyUs];
-                          newWhy[idx] = { ...newWhy[idx], title: v };
-                          setState({ ...state, whyUs: newWhy });
-                        }}
-                      />
-                      <div className="space-y-2">
-                        <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Pillar Description</label>
-                        <textarea
-                          rows={3}
-                          value={w.body}
-                          onChange={(e) => {
-                            const newWhy = [...state.whyUs];
-                            newWhy[idx] = { ...newWhy[idx], body: e.target.value };
-                            setState({ ...state, whyUs: newWhy });
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    {(state.leaders || []).map((leader, idx) => (
+                      <div key={leader.name + idx} className="border border-border/60 p-6 bg-surface/10 space-y-4 relative">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (confirm(`Remove "${leader.name}"?`)) {
+                              setState({
+                                ...state,
+                                leaders: state.leaders.filter((_, i) => i !== idx)
+                              });
+                              toast.info("Team member removed from local state.");
+                            }
                           }}
-                          className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
+                          className="absolute right-4 top-4 text-xs font-mono text-red-400 hover:text-red-300"
+                        >
+                          Remove
+                        </button>
+
+                        <FormInput
+                          label="Name"
+                          value={leader.name}
+                          onChange={(v) => {
+                            const updated = [...state.leaders];
+                            updated[idx] = { ...leader, name: v };
+                            setState({ ...state, leaders: updated });
+                          }}
                         />
+
+                        <FormInput
+                          label="Role / Title"
+                          value={leader.role}
+                          onChange={(v) => {
+                            const updated = [...state.leaders];
+                            updated[idx] = { ...leader, role: v };
+                            setState({ ...state, leaders: updated });
+                          }}
+                        />
+
+                        <MediaUpload
+                          label="Member Photo"
+                          value={leader.image}
+                          onChange={(v) => {
+                            const updated = [...state.leaders];
+                            updated[idx] = { ...leader, image: v };
+                            setState({ ...state, leaders: updated });
+                          }}
+                        />
+
+                        <div className="space-y-2">
+                          <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Short Biography</label>
+                          <textarea
+                            rows={3}
+                            value={leader.bio}
+                            onChange={(e) => {
+                              const updated = [...state.leaders];
+                              updated[idx] = { ...leader, bio: e.target.value };
+                              setState({ ...state, leaders: updated });
+                            }}
+                            className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
+
               </div>
             )}
 
@@ -1033,32 +1536,6 @@ function AdminDashboard() {
                       label="Cover Title Italic"
                       value={state.projectsPage?.titleItalic || ""}
                       onChange={(v) => setState({ ...state, projectsPage: { ...state.projectsPage, titleItalic: v } })}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-6 border-b border-border/60 pb-6">
-                  <h2 className="font-display text-2xl">Projects Showcase Section Headers (Home Page)</h2>
-                  <div className="grid gap-6 sm:grid-cols-4">
-                    <FormInput
-                      label="Showcase Eyebrow"
-                      value={state.projectsShowcase?.eyebrow || ""}
-                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, eyebrow: v } })}
-                    />
-                    <FormInput
-                      label="Showcase Title Normal"
-                      value={state.projectsShowcase?.titleNormal || ""}
-                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, titleNormal: v } })}
-                    />
-                    <FormInput
-                      label="Showcase Title Italic"
-                      value={state.projectsShowcase?.titleItalic || ""}
-                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, titleItalic: v } })}
-                    />
-                    <FormInput
-                      label="Link Index Text"
-                      value={state.projectsShowcase?.linkText || ""}
-                      onChange={(v) => setState({ ...state, projectsShowcase: { ...state.projectsShowcase, linkText: v } })}
                     />
                   </div>
                 </div>
@@ -1314,8 +1791,8 @@ function AdminDashboard() {
                               setState({ ...state, projectLiterature: { ...state.projectLiterature, brochures: newBrochures } });
                             }}
                           />
-                          <FormInput
-                            label="Download URL (.pdf link)"
+                          <MediaUpload
+                            label="Download PDF"
                             value={b.url}
                             onChange={(v) => {
                               const newBrochures = [...(state.projectLiterature?.brochures || [])];
@@ -1369,6 +1846,54 @@ function AdminDashboard() {
                     value={state.servicesPage?.description || ""}
                     onChange={(v) => setState({ ...state, servicesPage: { ...state.servicesPage, description: v } })}
                   />
+                </div>
+
+                {/* Services Page Stat Pills */}
+                <div className="space-y-6 border-b border-border/60 pb-6">
+                  <h2 className="font-display text-xl text-gold font-semibold">Quick Stat Pills</h2>
+                  <div className="grid gap-6 sm:grid-cols-3">
+                    {(state.servicesPage?.metrics || [
+                      { n: "9+", label: "Specialisations" },
+                      { n: "50+", label: "Projects Delivered" },
+                      { n: "7+", label: "Years of Excellence" },
+                    ]).map((metric, idx) => (
+                      <div key={idx} className="border border-border/40 p-4 bg-surface/35 space-y-4">
+                        <span className="font-mono text-xs text-gold">Stat Pill 0{idx + 1}</span>
+                        <FormInput
+                          label="Value (e.g. 9+)"
+                          value={metric.n}
+                          onChange={(v) => {
+                            const newMetrics = [...(state.servicesPage?.metrics || [
+                              { n: "9+", label: "Specialisations" },
+                              { n: "50+", label: "Projects Delivered" },
+                              { n: "7+", label: "Years of Excellence" },
+                            ])];
+                            newMetrics[idx] = { ...newMetrics[idx], n: v };
+                            setState({
+                              ...state,
+                              servicesPage: { ...state.servicesPage, metrics: newMetrics }
+                            });
+                          }}
+                        />
+                        <FormInput
+                          label="Label"
+                          value={metric.label}
+                          onChange={(v) => {
+                            const newMetrics = [...(state.servicesPage?.metrics || [
+                              { n: "9+", label: "Specialisations" },
+                              { n: "50+", label: "Projects Delivered" },
+                              { n: "7+", label: "Years of Excellence" },
+                            ])];
+                            newMetrics[idx] = { ...newMetrics[idx], label: v };
+                            setState({
+                              ...state,
+                              servicesPage: { ...state.servicesPage, metrics: newMetrics }
+                            });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Core Services items */}
@@ -1525,90 +2050,6 @@ function AdminDashboard() {
             )}
 
             {/* 7. TESTIMONIALS */}
-            {activeTab === "testimonials" && (
-              <div className="space-y-8">
-                <div className="space-y-6 border-b border-border/60 pb-6">
-                  <h2 className="font-display text-2xl">Testimonials Section Headers</h2>
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    <FormInput
-                      label="Section Eyebrow"
-                      value={state.testimonialsPage?.eyebrow || ""}
-                      onChange={(v) => setState({ ...state, testimonialsPage: { ...state.testimonialsPage, eyebrow: v } })}
-                    />
-                    <FormInput
-                      label="Section Subtitle"
-                      value={state.testimonialsPage?.subtitle || ""}
-                      onChange={(v) => setState({ ...state, testimonialsPage: { ...state.testimonialsPage, subtitle: v } })}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-between items-center border-b border-border/60 pb-3">
-                  <h2 className="font-display text-2xl">Client Testimonials</h2>
-                  <button
-                    onClick={() => {
-                      setState({
-                        ...state,
-                        testimonials: [...state.testimonials, { name: "Client Name", role: "Role", body: "Client review body." }]
-                      });
-                    }}
-                    className="border border-blue-600 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.2em] text-blue-500 hover:bg-blue-600 hover:text-white transition-colors"
-                  >
-                    + Add Testimonial
-                  </button>
-                </div>
-
-                <div className="space-y-6">
-                  {state.testimonials.map((t, idx) => (
-                    <div key={idx} className="border border-border/40 p-6 bg-surface/35 space-y-4 relative">
-                      <button
-                        onClick={() => {
-                          const newTest = state.testimonials.filter((_, i) => i !== idx);
-                          setState({ ...state, testimonials: newTest });
-                        }}
-                        className="absolute right-4 top-4 text-xs font-mono text-red-400 hover:text-red-300"
-                      >
-                        Delete
-                      </button>
-                      <div className="grid gap-6 sm:grid-cols-2">
-                        <FormInput
-                          label="Client Name"
-                          value={t.name}
-                          onChange={(v) => {
-                            const newTest = [...state.testimonials];
-                            newTest[idx] = { ...newTest[idx], name: v };
-                            setState({ ...state, testimonials: newTest });
-                          }}
-                        />
-                        <FormInput
-                          label="Client Role (e.g., Homeowner)"
-                          value={t.role}
-                          onChange={(v) => {
-                            const newTest = [...state.testimonials];
-                            newTest[idx] = { ...newTest[idx], role: v };
-                            setState({ ...state, testimonials: newTest });
-                          }}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Testimonial Quote</label>
-                        <textarea
-                          rows={3}
-                          value={t.body}
-                          onChange={(e) => {
-                            const newTest = [...state.testimonials];
-                            newTest[idx] = { ...newTest[idx], body: e.target.value };
-                            setState({ ...state, testimonials: newTest });
-                          }}
-                          className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* 8. CONTACT */}
             {activeTab === "contact" && (
               <div className="space-y-8 max-h-[80vh] overflow-y-auto pr-4">
@@ -1686,94 +2127,94 @@ function AdminDashboard() {
                     })}
                   />
                 </div>
-              </div>
-            )}
 
-            {/* 9. FAQS */}
-            {activeTab === "faqs" && (
-              <div className="space-y-8 max-h-[80vh] overflow-y-auto pr-4">
-                <div className="flex justify-between items-center border-b border-border/60 pb-3">
-                  <h2 className="font-display text-2xl">FAQs & Accordions</h2>
-                  <button
-                    onClick={() => {
-                      const newItems = [
-                        ...(state.faqs?.items || []),
-                        { question: "New Question?", answer: "Answer block detailing information." }
-                      ];
-                      setState({
-                        ...state,
-                        faqs: { ...state.faqs, items: newItems }
-                      });
-                    }}
-                    className="border border-blue-600 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.2em] text-blue-500 hover:bg-blue-600 hover:text-white transition-colors"
-                  >
-                    + Add FAQ
-                  </button>
-                </div>
+                {/* FAQs Section */}
+                <div className="space-y-6 border-t border-border/60 pt-6">
+                  <div className="flex justify-between items-center border-b border-border/60 pb-3">
+                    <h2 className="font-display text-2xl">FAQs & Accordions</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newItems = [
+                          ...(state.faqs?.items || []),
+                          { question: "New Question?", answer: "Answer block detailing information." }
+                        ];
+                        setState({
+                          ...state,
+                          faqs: { ...state.faqs, items: newItems }
+                        });
+                      }}
+                      className="border border-blue-600 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.2em] text-blue-500 hover:bg-blue-600 hover:text-white transition-colors"
+                    >
+                      + Add FAQ
+                    </button>
+                  </div>
 
-                <div className="grid gap-6 sm:grid-cols-3">
-                  <FormInput
-                    label="FAQ Section Eyebrow"
-                    value={state.faqs?.eyebrow || ""}
-                    onChange={(v) => setState({ ...state, faqs: { ...state.faqs, eyebrow: v } })}
-                  />
-                  <FormInput
-                    label="FAQ Title"
-                    value={state.faqs?.title || ""}
-                    onChange={(v) => setState({ ...state, faqs: { ...state.faqs, title: v } })}
-                  />
-                  <FormInput
-                    label="FAQ Description"
-                    value={state.faqs?.description || ""}
-                    onChange={(v) => setState({ ...state, faqs: { ...state.faqs, description: v } })}
-                  />
-                </div>
+                  <div className="grid gap-6 sm:grid-cols-3">
+                    <FormInput
+                      label="FAQ Section Eyebrow"
+                      value={state.faqs?.eyebrow || ""}
+                      onChange={(v) => setState({ ...state, faqs: { ...state.faqs, eyebrow: v } })}
+                    />
+                    <FormInput
+                      label="FAQ Title"
+                      value={state.faqs?.title || ""}
+                      onChange={(v) => setState({ ...state, faqs: { ...state.faqs, title: v } })}
+                    />
+                    <FormInput
+                      label="FAQ Description"
+                      value={state.faqs?.description || ""}
+                      onChange={(v) => setState({ ...state, faqs: { ...state.faqs, description: v } })}
+                    />
+                  </div>
 
-                <div className="space-y-6 mt-4">
-                  {(state.faqs?.items || []).map((faq, idx) => (
-                    <div key={idx} className="border border-border/40 p-6 bg-surface/35 space-y-4 relative">
-                      <button
-                        onClick={() => {
-                          const newItems = (state.faqs?.items || []).filter((_, i) => i !== idx);
-                          setState({
-                            ...state,
-                            faqs: { ...state.faqs, items: newItems }
-                          });
-                        }}
-                        className="absolute right-4 top-4 text-xs font-mono text-red-400 hover:text-red-300"
-                      >
-                        Delete
-                      </button>
-                      <FormInput
-                        label="Question text"
-                        value={faq.question}
-                        onChange={(v) => {
-                          const newItems = [...(state.faqs?.items || [])];
-                          newItems[idx] = { ...newItems[idx], question: v };
-                          setState({
-                            ...state,
-                            faqs: { ...state.faqs, items: newItems }
-                          });
-                        }}
-                      />
-                      <div className="space-y-2">
-                        <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Answer text</label>
-                        <textarea
-                          rows={4}
-                          value={faq.answer}
-                          onChange={(e) => {
-                            const newItems = [...(state.faqs?.items || [])];
-                            newItems[idx] = { ...newItems[idx], answer: e.target.value };
+                  <div className="space-y-6 mt-4">
+                    {(state.faqs?.items || []).map((faq, idx) => (
+                      <div key={idx} className="border border-border/40 p-6 bg-surface/35 space-y-4 relative">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newItems = (state.faqs?.items || []).filter((_, i) => i !== idx);
                             setState({
                               ...state,
                               faqs: { ...state.faqs, items: newItems }
                             });
                           }}
-                          className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
+                          className="absolute right-4 top-4 text-xs font-mono text-red-400 hover:text-red-300"
+                        >
+                          Delete
+                        </button>
+                        <FormInput
+                          label="Question text"
+                          value={faq.question}
+                          onChange={(v) => {
+                            const newItems = [...(state.faqs?.items || [])];
+                            newItems[idx] = { ...newItems[idx], question: v };
+                            setState({
+                              ...state,
+                              faqs: { ...state.faqs, items: newItems }
+                            });
+                          }}
                         />
+                        <div className="space-y-2">
+                          <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Answer text</label>
+                          <textarea
+                            rows={4}
+                            value={faq.answer}
+                            onChange={(e) => {
+                              const newItems = [...(state.faqs?.items || [])];
+                              newItems[idx] = { ...newItems[idx], answer: e.target.value };
+                              setState({
+                                ...state,
+                                faqs: { ...state.faqs, items: newItems }
+                              });
+                            }}
+                            className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -1833,53 +2274,7 @@ function AdminDashboard() {
               </div>
             )}
 
-            {activeTab === "cta" && (
-              <div className="space-y-8">
-                <h2 className="font-display text-2xl border-b border-border/60 pb-3">Bottom Call-to-Action Block</h2>
-                <div className="grid gap-6 sm:grid-cols-3">
-                  <FormInput
-                    label="CTA Eyebrow"
-                    value={state.cta?.eyebrow || ""}
-                    onChange={(v) => setState({ ...state, cta: { ...state.cta, eyebrow: v } })}
-                  />
-                  <FormInput
-                    label="Title Normal Text"
-                    value={state.cta?.titleNormal || ""}
-                    onChange={(v) => setState({ ...state, cta: { ...state.cta, titleNormal: v } })}
-                  />
-                  <FormInput
-                    label="Title Italic Text"
-                    value={state.cta?.titleItalic || ""}
-                    onChange={(v) => setState({ ...state, cta: { ...state.cta, titleItalic: v } })}
-                  />
-                </div>
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <FormInput
-                    label="Primary Button Label"
-                    value={state.cta?.primaryLabel || ""}
-                    onChange={(v) => setState({ ...state, cta: { ...state.cta, primaryLabel: v } })}
-                  />
-                  <FormInput
-                    label="Primary Button Path (e.g. /contact)"
-                    value={state.cta?.primaryTo || ""}
-                    onChange={(v) => setState({ ...state, cta: { ...state.cta, primaryTo: v } })}
-                  />
-                </div>
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <FormInput
-                    label="Secondary Button Label"
-                    value={state.cta?.secondaryLabel || ""}
-                    onChange={(v) => setState({ ...state, cta: { ...state.cta, secondaryLabel: v } })}
-                  />
-                  <FormInput
-                    label="Secondary Button Href (e.g. WhatsApp Link)"
-                    value={state.cta?.secondaryHref || ""}
-                    onChange={(v) => setState({ ...state, cta: { ...state.cta, secondaryHref: v } })}
-                  />
-                </div>
-              </div>
-            )}
-
+            {/* 13. PRELOADER */}
             {activeTab === "preloader" && (
               <div className="space-y-8">
                 <div className="flex justify-between items-center border-b border-border/60 pb-3">
@@ -1960,7 +2355,8 @@ function AdminDashboard() {
                   about: "About Page",
                   services: "Core Services",
                   projects: "Projects Index",
-                  contact: "Contact Page"
+                  contact: "Contact Page",
+                  blog: "Blog Page"
                 }).map(([pageKey, pageLabel]) => (
                   <div key={pageKey} className="space-y-4 border border-border/40 p-6 bg-surface/10 rounded-sm">
                     <h3 className="font-mono text-xs uppercase tracking-[0.15em] text-gold">{pageLabel}</h3>
@@ -2003,6 +2399,263 @@ function AdminDashboard() {
               </div>
             )}
 
+            {activeTab === "blogs" && (
+              <div className="space-y-8 max-h-[80vh] overflow-y-auto pr-4">
+                <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                  <h2 className="font-display text-2xl">Blog Posts Inventory</h2>
+                  <button
+                    onClick={() => {
+                      const newBlog = {
+                        id: `blog-${Date.now()}`,
+                        title: "New Blog Post",
+                        slug: `new-blog-${Date.now()}`,
+                        summary: "Summarize the article here.",
+                        content: "Write the article body here using markdown or plain paragraphs.",
+                        date: new Date().toISOString().split("T")[0],
+                        image: "https://images.unsplash.com/photo-1503387762-592dedb80256?auto=format&fit=crop&q=80&w=800&h=500",
+                        author: state.company.name || "Meghana Builders"
+                      };
+                      setState({
+                        ...state,
+                        blogs: [...(state.blogs || []), newBlog]
+                      });
+                      toast.success("New draft blog post added to local state. Don't forget to Save.");
+                    }}
+                    className="border border-gold px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-gold hover:bg-gold hover:text-background transition-colors"
+                  >
+                    + Add Blog Post
+                  </button>
+                </div>
+
+                <div className="space-y-8">
+                  {(state.blogs || []).map((blog, idx) => (
+                    <div key={blog.id || blog.slug} className="border border-border/60 p-6 bg-surface/10 space-y-6">
+                      <div className="flex items-center justify-between border-b border-border/40 pb-3">
+                        <span className="font-mono text-xs text-gold">Post #{idx + 1}</span>
+                        <button
+                          onClick={() => {
+                            if (confirm(`Are you sure you want to delete "${blog.title}"?`)) {
+                              setState({
+                                ...state,
+                                blogs: state.blogs.filter((b) => b.id !== blog.id)
+                              });
+                              toast.info("Blog post removed from local state.");
+                            }
+                          }}
+                          className="text-xs font-mono text-red-400 hover:text-red-300"
+                        >
+                          Delete Article
+                        </button>
+                      </div>
+
+                      <div className="grid gap-6 sm:grid-cols-2">
+                        <FormInput
+                          label="Title"
+                          value={blog.title}
+                          onChange={(v) => {
+                            const updated = [...state.blogs];
+                            updated[idx] = { ...blog, title: v };
+                            setState({ ...state, blogs: updated });
+                          }}
+                        />
+                        <FormInput
+                          label="URL Slug"
+                          value={blog.slug}
+                          onChange={(v) => {
+                            const updated = [...state.blogs];
+                            updated[idx] = { ...blog, slug: v.toLowerCase().replace(/[^a-z0-9-_]/g, "") };
+                            setState({ ...state, blogs: updated });
+                          }}
+                        />
+                      </div>
+
+                      <div className="grid gap-6 sm:grid-cols-3">
+                        <FormInput
+                          label="Author"
+                          value={blog.author}
+                          onChange={(v) => {
+                            const updated = [...state.blogs];
+                            updated[idx] = { ...blog, author: v };
+                            setState({ ...state, blogs: updated });
+                          }}
+                        />
+                        <FormInput
+                          label="Date (YYYY-MM-DD)"
+                          value={blog.date}
+                          onChange={(v) => {
+                            const updated = [...state.blogs];
+                            updated[idx] = { ...blog, date: v };
+                            setState({ ...state, blogs: updated });
+                          }}
+                        />
+                        <MediaUpload
+                          label="Cover Image"
+                          value={blog.image}
+                          onChange={(v) => {
+                            const updated = [...state.blogs];
+                            updated[idx] = { ...blog, image: v };
+                            setState({ ...state, blogs: updated });
+                          }}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Post Summary</label>
+                        <textarea
+                          rows={2}
+                          value={blog.summary}
+                          onChange={(e) => {
+                            const updated = [...state.blogs];
+                            updated[idx] = { ...blog, summary: e.target.value };
+                            setState({ ...state, blogs: updated });
+                          }}
+                          className="w-full border border-border bg-surface/40 p-3 font-display text-sm outline-none focus:border-gold"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Article Body (Markdown / Plain Text)</label>
+                        <textarea
+                          rows={8}
+                          value={blog.content}
+                          onChange={(e) => {
+                            const updated = [...state.blogs];
+                            updated[idx] = { ...blog, content: e.target.value };
+                            setState({ ...state, blogs: updated });
+                          }}
+                          className="w-full border border-border bg-surface/40 p-4 font-mono text-sm outline-none focus:border-gold"
+                          placeholder="Use double return (\n\n) to demarcate paragraphs."
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "footer" && (
+              <div className="space-y-8 max-h-[80vh] overflow-y-auto pr-4">
+                <h2 className="font-display text-2xl border-b border-border/60 pb-3">Footer Configuration</h2>
+                
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <FormInput
+                    label="Footer Heading Title"
+                    value={state.footer?.title || "Let's build something"}
+                    onChange={(v) => setState({
+                      ...state,
+                      footer: { ...(state.footer || {}), title: v }
+                    })}
+                  />
+                  <FormInput
+                    label="Footer Heading Italicized Part"
+                    value={state.footer?.italicTitle || "that outlasts us."}
+                    onChange={(v) => setState({
+                      ...state,
+                      footer: { ...(state.footer || {}), italicTitle: v }
+                    })}
+                  />
+                </div>
+
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <FormInput
+                    label="Copyright Text"
+                    value={state.footer?.copyrightText || ""}
+                    onChange={(v) => setState({
+                      ...state,
+                      footer: { ...(state.footer || {}), copyrightText: v }
+                    })}
+                  />
+                  <FormInput
+                    label="Credit Text"
+                    value={state.footer?.creditText || ""}
+                    onChange={(v) => setState({
+                      ...state,
+                      footer: { ...(state.footer || {}), creditText: v }
+                    })}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* ENQUIRIES TAB */}
+            {activeTab === "enquiries" && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                  <h2 className="font-display text-2xl">Form Enquiries</h2>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                    {Object.keys(enquiries).length} submission{Object.keys(enquiries).length !== 1 ? "s" : ""}
+                  </span>
+                </div>
+                {Object.keys(enquiries).length === 0 ? (
+                  <div className="flex h-48 items-center justify-center border border-dashed border-border/60 bg-surface/10">
+                    <p className="font-mono text-xs text-muted-foreground text-center">No enquiries yet.<br />Submissions from the contact form will appear here.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4 max-h-[75vh] overflow-y-auto pr-2">
+                    {Object.entries(enquiries)
+                      .sort(([, a]: any, [, b]: any) => (b.timestamp || 0) - (a.timestamp || 0))
+                      .map(([key, enq]: [string, any]) => (
+                        <div key={key} className="relative group border border-border/80 bg-surface/20 p-6 backdrop-blur">
+                          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gold/60" />
+                          <div className="flex items-start justify-between gap-4 mb-4">
+                            <div>
+                              <p className="font-display text-lg">{enq.name || "—"}</p>
+                              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mt-1">
+                                {enq.timestamp ? new Date(enq.timestamp).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "No timestamp"}
+                              </p>
+                            </div>
+                            <button
+                              onClick={async () => {
+                                if (window.confirm("Delete this enquiry permanently?")) {
+                                  await remove(ref(database, `enquiries/${key}`));
+                                  toast.success("Enquiry deleted.");
+                                }
+                              }}
+                              title="Delete enquiry"
+                              className="flex h-8 w-8 items-center justify-center border border-border text-muted-foreground opacity-0 group-hover:opacity-100 hover:border-red-500 hover:text-red-500 transition-all"
+                            >
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                            </button>
+                          </div>
+                          <div className="grid gap-3 sm:grid-cols-3 text-sm">
+                            {[
+                              { label: "Email", value: enq.email },
+                              { label: "Phone", value: enq.phone || "Not provided" },
+                              { label: "Project Type", value: enq.projectType || "Not specified" },
+                            ].map(({ label, value }) => (
+                              <div key={label}>
+                                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-gold mb-1">{label}</p>
+                                <p className="text-sm">{value}</p>
+                              </div>
+                            ))}
+                          </div>
+                          {enq.message && (
+                            <div className="mt-4 border-t border-border/40 pt-4">
+                              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-gold mb-2">Message</p>
+                              <p className="text-sm text-muted-foreground leading-relaxed">{enq.message}</p>
+                            </div>
+                          )}
+                          <div className="mt-4 flex gap-4">
+                            {enq.email && (
+                              <a href={`mailto:${enq.email}?subject=Re: Your enquiry — Meghana Builders`} className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground hover:text-gold transition-colors">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                                Reply Email
+                              </a>
+                            )}
+                            {enq.phone && (
+                              <a href={`https://wa.me/${enq.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${enq.name || ""}, thank you for reaching out to Meghana Builders. We have received your enquiry and will get back to you shortly.`)}`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground hover:text-green-500 transition-colors">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+                                WhatsApp Reply
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+            )}
+
           </div>
 
         </div>
@@ -2023,6 +2676,41 @@ function FormInput({ label, value, onChange, placeholder = "" }: { label: string
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className="w-full border border-border bg-surface/40 px-4 py-3 font-display text-base outline-none focus:border-gold transition-colors"
+      />
+    </div>
+  );
+}
+
+// Reusable Range Input (Slider)
+function RangeInput({
+  label,
+  value,
+  min = 0,
+  max = 100,
+  step = 1,
+  onChange
+}: {
+  label: string;
+  value: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="space-y-2 w-full">
+      <div className="flex justify-between items-center">
+        <label className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{label}</label>
+        <span className="font-mono text-xs text-gold">{value}%</span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full h-1 bg-surface-elevated rounded-lg appearance-none cursor-pointer accent-gold"
       />
     </div>
   );
@@ -2096,7 +2784,17 @@ function resizeImage(file: File, maxWidth = 2560, maxHeight = 2560): Promise<Fil
 }
 
 // Media upload with Link or Local File Device Upload
-function MediaUpload({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function MediaUpload({
+  label,
+  value,
+  onChange,
+  accept = "image/*,video/*,application/pdf"
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  accept?: string;
+}) {
   const [sourceType, setSourceType] = useState<"link" | "device">("link");
   const [uploading, setUploading] = useState(false);
 
@@ -2134,7 +2832,7 @@ function MediaUpload({ label, value, onChange }: { label: string; value: string;
       const result = await response.json();
       // Update value with returned secure URL
       onChange(result.url);
-      toast.success("File uploaded and optimized successfully.");
+      toast.success("File uploaded successfully.");
       setSourceType("link"); // toggle back to link view to see output URL
     } catch (err) {
       console.error(err);
@@ -2190,14 +2888,14 @@ function MediaUpload({ label, value, onChange }: { label: string; value: string;
           {uploading ? (
             <div className="space-y-3 py-2">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-gold border-t-transparent mx-auto" />
-              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-gold">Uploading & optimizing...</p>
+              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-gold">Uploading...</p>
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-muted-foreground">Select an image/video to upload directly to ImageKit.</p>
+              <p className="text-xs text-muted-foreground">Select a file to upload directly to ImageKit.</p>
               <input
                 type="file"
-                accept="image/*,video/*"
+                accept={accept}
                 onChange={handleFileUpload}
                 className="mx-auto block text-xs font-mono text-gold cursor-pointer"
               />

@@ -29,6 +29,10 @@ export interface SiteContent {
   testimonialsPage: typeof staticContent.testimonialsPage;
   preloader: typeof staticContent.preloader;
   seo: typeof staticContent.seo;
+  blogs: typeof staticContent.blogs;
+  leaders: typeof staticContent.leaders;
+  partners: typeof staticContent.partners;
+  footer: typeof staticContent.footer;
 }
 
 export const defaultContent: SiteContent = {
@@ -56,6 +60,10 @@ export const defaultContent: SiteContent = {
   testimonialsPage: staticContent.testimonialsPage,
   preloader: staticContent.preloader,
   seo: staticContent.seo,
+  blogs: staticContent.blogs,
+  leaders: staticContent.leaders,
+  partners: staticContent.partners,
+  footer: staticContent.footer,
 };
 
 interface ContentContextType {
@@ -110,7 +118,11 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
           testimonials: dbData.testimonials ? [...dbData.testimonials] : defaultContent.testimonials,
           whyUs: dbData.whyUs ? [...dbData.whyUs] : defaultContent.whyUs,
           nav: dbData.nav ? [...dbData.nav] : defaultContent.nav,
-          servicesPage: { ...defaultContent.servicesPage, ...dbData.servicesPage },
+          servicesPage: { 
+            ...defaultContent.servicesPage, 
+            ...dbData.servicesPage,
+            metrics: dbData.servicesPage?.metrics ? [...dbData.servicesPage.metrics] : defaultContent.servicesPage.metrics,
+          },
           workflow: {
             ...defaultContent.workflow,
             ...dbData.workflow,
@@ -157,7 +169,12 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
             services: { ...defaultContent.seo.services, ...dbData.seo?.services },
             projects: { ...defaultContent.seo.projects, ...dbData.seo?.projects },
             contact: { ...defaultContent.seo.contact, ...dbData.seo?.contact },
+            blog: { ...defaultContent.seo.blog, ...dbData.seo?.blog },
           },
+          blogs: dbData.blogs ? [...dbData.blogs] : defaultContent.blogs,
+          leaders: dbData.leaders ? [...dbData.leaders] : defaultContent.leaders,
+          partners: dbData.partners ? [...dbData.partners] : defaultContent.partners,
+          footer: { ...defaultContent.footer, ...dbData.footer },
         };
         setContent(merged);
       } else {

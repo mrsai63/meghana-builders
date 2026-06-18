@@ -7,7 +7,7 @@ export function StatsStrip() {
   const { stats } = content;
 
   return (
-    <section className="relative border-y border-border bg-surface py-20 lg:py-28">
+    <section className="relative border-y border-border bg-surface py-10 lg:py-14">
       <div className="grid-overlay absolute inset-0 opacity-30" />
       <div className="relative mx-auto grid max-w-[1600px] grid-cols-2 gap-12 px-6 lg:grid-cols-4 lg:px-12">
         {stats.map((s, i) => (

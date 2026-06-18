@@ -44,7 +44,7 @@ function highlightTitleText(line: string) {
           {prefix}
           <span className="text-blue-500">{blueText}</span>
           {middleText}
-          <span className="text-gold">{yellowText}</span>
+          <span className="text-white">{yellowText}</span>
           {suffix}
         </>
       );
@@ -57,7 +57,7 @@ function highlightTitleText(line: string) {
       return (
         <>
           {prefix}
-          <span className="text-gold">{yellowText}</span>
+          <span className="text-white">{yellowText}</span>
           {middleText}
           <span className="text-blue-500">{blueText}</span>
           {suffix}
@@ -88,7 +88,7 @@ function highlightTitleText(line: string) {
     return (
       <>
         {prefix}
-        <span className="text-gold">{yellowText}</span>
+        <span className="text-white">{yellowText}</span>
         {suffix}
       </>
     );
@@ -152,6 +152,7 @@ export function Hero() {
                 border: "none",
                 width: "100%",
                 height: "100%",
+                opacity: (hero.videoOpacity ?? 100) / 100,
               }}
               allow="autoplay; encrypted-media"
             />
@@ -164,7 +165,10 @@ export function Hero() {
               muted
               playsInline
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out will-change-transform"
-              style={{ transform: "scale(1.08)" }}
+              style={{
+                transform: "scale(1.08)",
+                opacity: (hero.videoOpacity ?? 100) / 100,
+              }}
             />
           )
         ) : (
@@ -175,11 +179,12 @@ export function Hero() {
               backgroundImage: `url(${ikUrl(hero.image)})`,
               backgroundSize: "cover",
               backgroundPosition: "center",
+              opacity: (hero.videoOpacity ?? 100) / 100,
             }}
           />
         )}
         <div className="absolute inset-0 bg-veil" />
-        <div className="absolute inset-0 bg-background/30" />
+        <div className="absolute inset-0 bg-background" style={{ opacity: (hero.overlayOpacity ?? 30) / 100 }} />
       </motion.div>
 
       {/* Grid + noise overlays */}
@@ -191,7 +196,7 @@ export function Hero() {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1, duration: 1 }}
+        transition={{ delay: 0.9, duration: 0.85, ease: [0.215, 0.61, 0.355, 1] }}
         className="absolute inset-x-0 top-0 z-10 mx-auto flex max-w-[1600px] items-center justify-between px-6 pt-28 text-eyebrow lg:px-12"
       >
         <span>{hero.eyebrow}</span>
@@ -230,11 +235,11 @@ export function Hero() {
                       {meghanaText}
                     </motion.span>
                   </span>
-                  {/* BUILDS YOUR DREAMS (Subheading, yellow, half-size) */}
+                  {/* BUILDS YOUR DREAMS (Subheading, white, half-size) */}
                   <span className="block overflow-hidden">
                     <motion.span
-                      className="block text-gold"
-                      style={{ fontSize: "clamp(1.75rem, 5.5vw, 6.5rem)", lineHeight: "1.1", letterSpacing: "-0.025em" }}
+                      className="block text-white"
+                      style={{ fontSize: "clamp(1.35rem, 4.2vw, 4.8rem)", lineHeight: "1.1", letterSpacing: "-0.025em" }}
                       initial={{ y: "110%" }}
                       animate={{ y: "0%" }}
                       transition={{ duration: 1.1, delay: 0.4 + (i + 1) * 0.12, ease: [0.7, 0, 0.2, 1] }}
@@ -252,7 +257,7 @@ export function Hero() {
               <span key={i} className="block overflow-hidden">
                 <motion.span
                   className="block"
-                  style={isDreams ? { fontSize: "clamp(1.75rem, 5.5vw, 6.5rem)", lineHeight: "1.1", letterSpacing: "-0.025em" } : undefined}
+                  style={isDreams ? { fontSize: "clamp(1.35rem, 4.2vw, 4.8rem)", lineHeight: "1.1", letterSpacing: "-0.025em" } : undefined}
                   initial={{ y: "110%" }}
                   animate={{ y: "0%" }}
                   transition={{ duration: 1.1, delay: 0.4 + i * 0.12, ease: [0.7, 0, 0.2, 1] }}
@@ -264,18 +269,27 @@ export function Hero() {
           })}
         </h1>
 
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.4, duration: 1 }}
-          className="mt-12 flex flex-col items-start gap-10 lg:flex-row lg:items-end lg:justify-between"
-        >
-          <p className="max-w-md text-base text-muted-foreground text-pretty">{hero.subtitle}</p>
-          <div className="flex flex-wrap items-center gap-4">
+        <div className="mt-12 flex flex-col items-start gap-10 lg:flex-row lg:items-end lg:justify-between">
+          <div className="overflow-hidden">
+            <motion.p
+              initial={{ y: "100%", opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 1.1, duration: 0.85, ease: [0.215, 0.61, 0.355, 1] }}
+              className="max-w-md text-base text-white text-pretty"
+            >
+              {hero.subtitle}
+            </motion.p>
+          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.3, duration: 0.85, ease: [0.215, 0.61, 0.355, 1] }}
+            className="flex flex-wrap items-center gap-4"
+          >
             <MagneticButton to={hero.primaryCta.to}>{hero.primaryCta.label}</MagneticButton>
             <MagneticButton to={hero.secondaryCta.to} variant="ghost">{hero.secondaryCta.label}</MagneticButton>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </motion.div>
 
       {/* Scroll indicator */}

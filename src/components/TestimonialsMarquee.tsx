@@ -5,7 +5,7 @@ export function TestimonialsMarquee() {
   const { testimonials, testimonialsPage } = content;
   const loop = [...testimonials, ...testimonials];
   return (
-    <section className="relative overflow-hidden border-y border-border bg-surface py-16 lg:py-20">
+    <section className="relative overflow-hidden border-y border-border bg-surface py-8 lg:py-12">
       <div className="mb-12 flex items-baseline justify-between px-6 lg:px-12">
         <p className="text-eyebrow">{testimonialsPage.eyebrow}</p>
         {testimonialsPage.subtitle && (

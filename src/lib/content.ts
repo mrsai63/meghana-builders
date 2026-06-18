@@ -42,6 +42,8 @@ export const hero = {
   primaryCta: { label: "Start Your Project", to: "/contact" as const },
   secondaryCta: { label: "Explore Work", to: "/projects" as const },
   image: heroTower,
+  videoOpacity: 100,
+  overlayOpacity: 30,
 };
 
 export const stats = [
@@ -52,6 +54,7 @@ export const stats = [
 ];
 
 export const about = {
+  studioLocation: "Begumpet Studio, Hyderabad",
   eyebrow: "About the Atelier",
   title: "A studio of engineers, architects and obsessives.",
   body: [
@@ -63,6 +66,7 @@ export const about = {
     { title: "Vision", body: "To be the preferred name for construction across Telangana — recognized for integrity and excellence in both private and public sectors." },
   ],
   image: aboutFacade,
+  imageBanner: aboutFacade,
   headerEyebrow: "The Studio",
   headerTitle: "Engineered with discipline.",
   headerSubtitle: "Detailed with devotion.",
@@ -335,7 +339,12 @@ export const servicesPage = {
   eyebrow: "Capabilities",
   titleFirst: "From the first sketch",
   titleItalic: "to the final brick.",
-  description: "A holistic, in-house approach — engineering, design, project management and finishes under one disciplined roof."
+  description: "A holistic, in-house approach — engineering, design, project management and finishes under one disciplined roof.",
+  metrics: [
+    { n: "9+", label: "Specialisations" },
+    { n: "50+", label: "Projects Delivered" },
+    { n: "7+", label: "Years of Excellence" },
+  ]
 };
 
 export const workflow = {
@@ -539,5 +548,74 @@ export const seo = {
   about: { title: "About — Meghana Builders", description: "Established in 2018, Meghana Builders & Developers operates at the intersection of architectural innovation and structural engineering excellence." },
   services: { title: "Services — Meghana Builders", description: "Specialized construction, government projects, civil engineering, renovation, architectural design, structural engineering, project management, Vastu, joint ventures." },
   projects: { title: "Projects — Meghana Builders", description: "Featured residential, government, commercial & interior projects across Hyderabad." },
-  contact: { title: "Contact — Meghana Builders", description: "Get in touch with Meghana Builders. Phone, WhatsApp, email, or visit our office." }
+  contact: { title: "Contact — Meghana Builders", description: "Get in touch with Meghana Builders. Phone, WhatsApp, email, or visit our office." },
+  blog: { title: "Insights & Press — Meghana Builders", description: "Latest company news, design updates, and architectural engineering insights from our builders." }
 };
+
+export const leaders = [
+  {
+    name: "Mr. Manikanth Kondapally",
+    role: "Founder & Chairman",
+    bio: "Driving the vision of Meghana Builders since 2018 with a dedication to structural honesty, long-term covenant value, and premium engineering standards.",
+    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=600&h=800"
+  },
+  {
+    name: "Ar. Ananya Sen",
+    role: "Head of Architecture",
+    bio: "Modernist architect specializing in spatial efficiency, natural light mapping, and contemporary facade design that integrates local materials.",
+    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=600&h=800"
+  },
+  {
+    name: "Er. Vikram Aditya",
+    role: "Director of Engineering",
+    bio: "Structural engineer with over 12 years of experience in heavy infrastructure, seismic design, and smart project management execution.",
+    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=600&h=800"
+  }
+];
+
+export const partners = [
+  { name: "Tata Steel", logo: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=200&h=100" },
+  { name: "Ultratech Cement", logo: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=200&h=100" },
+  { name: "Jindal Steel", logo: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=200&h=100" }
+];
+
+export const footer = {
+  title: "Let's build something",
+  italicTitle: "that outlasts us.",
+  copyrightText: "Meghana Builders. All rights reserved.",
+  creditText: "MADE BY ARANEA DEN"
+};
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  content: string;
+  date: string;
+  image: string;
+  author: string;
+}
+
+export const blogs: BlogPost[] = [
+  {
+    id: "blog-1",
+    title: "The Future of Sustainable Construction in Hyderabad",
+    slug: "future-of-sustainable-construction",
+    summary: "How green building certifications (IGBC) and energy-efficient concrete structures are shifting high-rise designs in Hyderabad.",
+    content: "Sustainable construction is no longer a luxury—it is a civic responsibility. In this article, we cover how Meghana Builders integrates high-performance double-glazed facades and recycled material fly-ash aggregates into our upcoming high-rise developments in Banjara Hills and Kavadiguda.\n\nBy leveraging localized procurement and energy auditing, our structures reduce operational greenhouse gas emissions by up to 25%. We align with the Indian Green Building Council (IGBC) guidelines, ensuring that the landmarks we construct contribute positively to the city's microclimate.",
+    date: "2026-05-10",
+    image: "https://images.unsplash.com/photo-1503387762-592dedb80256?auto=format&fit=crop&q=80&w=800&h=500",
+    author: "Er. Vikram Aditya"
+  },
+  {
+    id: "blog-2",
+    title: "Vastu Shastra Principles in Modern Residential Grids",
+    slug: "vastu-shastra-modern-grids",
+    summary: "Fusing ancient spatial wisdom with contemporary open-plan floor grids for elevated prosperity and wellness.",
+    content: "Integrative design is at the core of Meghana Builders' design philosophy. Vastu Shastra, when harmonized correctly with modern structural grids, creates spaces that are visually stunning and energetically balanced.\n\nWe examine key principles such as directional energy flows (e.g. northeast entrance mapping, kitchen orientation in the southeast Agni quadrant) and show how we discretely design load-bearing walls and glazing panels to respect these rules without sacrificing modern architectural aesthetics.",
+    date: "2026-06-02",
+    image: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&q=80&w=800&h=500",
+    author: "Mr. Manikanth Kondapally"
+  }
+];

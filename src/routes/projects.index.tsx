@@ -189,7 +189,7 @@ function ProjectsIndex() {
 
   return (
     <>
-      <section className="relative flex min-h-[45vh] items-end overflow-hidden border-b border-border pb-12 pt-32 lg:pb-16 lg:pt-44">
+      <section className="relative flex min-h-[45vh] items-end overflow-hidden border-b border-border pb-8 pt-24 lg:pb-12 lg:pt-36">
         <div className="absolute inset-0 grid-overlay opacity-30" />
         <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-12">
           <Reveal>
@@ -222,7 +222,7 @@ function ProjectsIndex() {
         </div>
       </section>
 
-      <section className="py-16 lg:py-24">
+      <section className="py-10 lg:py-14">
         <div className="mx-auto max-w-[1600px] px-6 lg:px-12">
           <AnimatePresence mode="popLayout">
             <motion.div layout className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-14">
@@ -268,7 +268,7 @@ function ProjectsIndex() {
       </section>
 
       {/* Current Projects Section */}
-      <section className="relative overflow-hidden border-t border-border/60 py-16 lg:py-24 bg-surface/5">
+      <section className="relative overflow-hidden border-t border-border/60 py-10 lg:py-14 bg-surface/5">
         <div className="absolute inset-0 grid-overlay opacity-15 pointer-events-none" />
         <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-12">
           
@@ -306,7 +306,7 @@ function ProjectsIndex() {
       </section>
 
       {/* Featured Landmark Spotlight */}
-      <section className="relative overflow-hidden border-t border-border bg-surface/30 py-16 lg:py-24">
+      <section className="relative overflow-hidden border-t border-border bg-surface/30 py-10 lg:py-14">
         <div className="absolute inset-0 grid-overlay opacity-10 pointer-events-none" />
         <div className="mx-auto max-w-[1600px] px-6 lg:px-12">
           <div className="grid gap-16 lg:grid-cols-12 lg:items-center lg:gap-24">
@@ -358,7 +358,7 @@ function ProjectsIndex() {
       </section>
 
       {/* Project Literature / Brochures Section */}
-      <section className="relative overflow-hidden border-t border-border/60 py-16 lg:py-24 bg-surface/10">
+      <section className="relative overflow-hidden border-t border-border/60 py-10 lg:py-14 bg-surface/10">
         <div className="absolute inset-0 grid-overlay opacity-15 pointer-events-none" />
         <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-12">
           

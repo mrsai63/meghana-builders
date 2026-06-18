@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Reveal } from "./Reveal";
+import { Reveal, RevealText } from "./Reveal";
 import { useContent } from "@/lib/contentContext";
 import { ikUrl } from "@/lib/imagekit";
 
@@ -8,7 +8,7 @@ export function AboutChairmanSection() {
   const { aboutChairman } = content.about;
 
   return (
-    <section className="relative overflow-hidden py-16 lg:py-24 border-t border-border/60 bg-surface/10">
+    <section className="relative overflow-hidden py-10 lg:py-14 border-t border-border/60 bg-surface/10">
       <div className="absolute inset-0 grid-overlay opacity-15 pointer-events-none" />
       
       <div className="mx-auto max-w-[1600px] px-6 lg:px-12">
@@ -16,12 +16,12 @@ export function AboutChairmanSection() {
           
           {/* Chairman Image */}
           <div className="lg:col-span-5">
-            <Reveal>
+            <Reveal direction="left" duration={1.0}>
               <div className="relative aspect-[4/5] overflow-hidden border border-border/80 bg-surface/20">
                 <img
                   src={ikUrl(aboutChairman.image, { quality: 85 })}
                   alt={`${aboutChairman.name} — ${aboutChairman.role}`}
-                  className="h-full w-full object-cover filter grayscale hover:grayscale-0 transition-all duration-750 hover:scale-103"
+                  className="h-full w-full object-cover transition-all duration-750 hover:scale-103"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent" />
               </div>
@@ -36,16 +36,16 @@ export function AboutChairmanSection() {
 
           {/* Letter/Vision content */}
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <Reveal>
+            <Reveal direction="right" duration={1.0}>
               <p className="text-eyebrow">{aboutChairman.eyebrow}</p>
             </Reveal>
             <h2 className="mt-6 text-display-md text-balance">
-              "{aboutChairman.title}"
+              <RevealText text={`"${aboutChairman.title}"`} duration={1.2} />
             </h2>
             
             <div className="mt-8 space-y-6 text-base text-muted-foreground lg:text-lg">
               {aboutChairman.paragraphs.map((p, idx) => (
-                <Reveal key={idx} delay={0.1 + idx * 0.1}>
+                <Reveal key={idx} direction="right" delay={0.1 + idx * 0.08} duration={0.9}>
                   <p className="text-pretty">{p}</p>
                 </Reveal>
               ))}

@@ -15,7 +15,7 @@ export function FaqAccordion() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="relative overflow-hidden py-16 lg:py-24 border-t border-border/60">
+    <section className="relative overflow-hidden py-10 lg:py-14 border-t border-border/60">
       <div className="absolute inset-0 grid-overlay opacity-10 pointer-events-none" />
       
       <div className="mx-auto max-w-[1600px] px-6 lg:grid lg:grid-cols-12 lg:gap-20 lg:px-12">

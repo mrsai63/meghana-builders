@@ -51,7 +51,7 @@ export function ChairmanSection() {
   const y = useTransform(scrollYProgress, [0, 1], [-40, 60]);
 
   return (
-    <section ref={ref} className="relative overflow-hidden border-y border-border bg-surface py-16 lg:py-24">
+    <section ref={ref} className="relative overflow-hidden border-y border-border bg-surface py-10 lg:py-14">
       {/* Animated architectural lines */}
       <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-20" preserveAspectRatio="none">
         <motion.path

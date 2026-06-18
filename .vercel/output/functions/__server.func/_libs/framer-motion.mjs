@@ -2637,7 +2637,8 @@ function useInView(ref, { root, margin, amount, once = false, initial = false } 
 export {
   AnimatePresence as A,
   useTransform as a,
-  useInView as b,
+  useScroll as b,
+  useInView as c,
   motion as m,
-  useScroll as u
+  useMotionValue as u
 };

@@ -81,7 +81,7 @@ export function ProjectsShowcase({ heading = true }: { heading?: boolean }) {
   const { projects, projectsShowcase } = content;
 
   return (
-    <section className="relative py-16 lg:py-24">
+    <section className="relative py-10 lg:py-14">
       <div className="mx-auto max-w-[1600px] px-6 lg:px-12">
         {heading && (
           <div className="mb-20 flex flex-col gap-10 lg:mb-28 lg:flex-row lg:items-end lg:justify-between">

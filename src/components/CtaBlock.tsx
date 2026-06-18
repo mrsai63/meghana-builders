@@ -8,7 +8,7 @@ export function CtaBlock() {
   const { cta } = content;
 
   return (
-    <section className="relative overflow-hidden py-16 lg:py-24">
+    <section className="relative overflow-hidden py-10 lg:py-14">
       <div className="absolute inset-0 grid-overlay opacity-30" />
       <div className="relative mx-auto max-w-[1400px] px-6 text-center lg:px-12">
         <Reveal>

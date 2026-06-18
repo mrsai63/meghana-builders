@@ -93,7 +93,7 @@ function ProjectDetail() {
         </div>
       </section>
 
-      <section className="py-16 lg:py-24">
+      <section className="py-10 lg:py-14">
         <div className="mx-auto grid max-w-[1600px] gap-16 px-6 lg:grid-cols-12 lg:gap-24 lg:px-12">
           <div className="lg:col-span-7">
             <Reveal>
@@ -121,7 +121,7 @@ function ProjectDetail() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-surface py-16 lg:py-24">
+      <section className="border-y border-border bg-surface py-10 lg:py-14">
         <div className="mx-auto max-w-[1600px] px-6 lg:px-12">
           <Reveal>
             <p className="text-eyebrow">Amenities</p>
@@ -146,7 +146,7 @@ function ProjectDetail() {
       </section>
 
       {/* Location panel */}
-      <section className="py-16 lg:py-24">
+      <section className="py-10 lg:py-14">
         <div className="mx-auto grid max-w-[1600px] gap-12 px-6 lg:grid-cols-2 lg:gap-20 lg:px-12">
           <Reveal>
             <p className="text-eyebrow">Location</p>

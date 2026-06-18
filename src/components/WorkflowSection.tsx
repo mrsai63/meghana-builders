@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Reveal, RevealText } from "./Reveal";
+import { Reveal, RevealText, StaggerContainer, StaggerItem } from "./Reveal";
 import { useContent } from "@/lib/contentContext";
 import { ikUrl } from "@/lib/imagekit";
 
@@ -16,7 +16,7 @@ export function WorkflowSection() {
   const steps = workflow.steps;
 
   return (
-    <section className="relative overflow-hidden py-16 lg:py-24 border-t border-border/60">
+    <section className="relative overflow-hidden py-10 lg:py-14 border-t border-border/60">
       <div className="absolute inset-0 grid-overlay opacity-15 pointer-events-none" />
       
       <div className="mx-auto max-w-[1600px] px-6 lg:px-12 mb-16">
@@ -37,11 +37,12 @@ export function WorkflowSection() {
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-background to-transparent" />
 
         {/* Scrolling flex track */}
-        <div className="flex gap-6 animate-infinite-scroll px-6">
+        <StaggerContainer className="flex gap-6 animate-infinite-scroll px-6">
           {/* Double list to loop seamlessly */}
           {[...steps, ...steps].map((s, idx) => (
-            <div
+            <StaggerItem
               key={`${s.num}-${idx}`}
+              direction="up"
               className="group relative w-[280px] sm:w-[325px] flex-shrink-0 overflow-hidden border border-border/80 bg-surface/25 p-6 backdrop-blur transition-colors duration-500 hover:border-gold/40 hover:bg-surface/50 sm:p-8"
             >
               {/* Step Line indicator */}
@@ -61,7 +62,7 @@ export function WorkflowSection() {
                   <img
                     src={ikUrl(s.image, { quality: 80 })}
                     alt={s.title}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 filter grayscale group-hover:grayscale-0"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-background/30 via-transparent to-transparent" />
                 </div>
@@ -73,9 +74,9 @@ export function WorkflowSection() {
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground text-pretty transition-colors duration-500 group-hover:text-foreground/90">
                 {s.description}
               </p>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerContainer>
       </div>
     </section>
   );
