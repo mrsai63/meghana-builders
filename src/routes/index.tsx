@@ -9,7 +9,8 @@ import { TestimonialsMarquee } from "@/components/TestimonialsMarquee";
 import { CtaBlock } from "@/components/CtaBlock";
 import { database } from "@/lib/firebase";
 import { ref, get } from "firebase/database";
-import { defaultContent } from "@/lib/contentContext";
+import { defaultContent, useContent } from "@/lib/contentContext";
+import { PageSkeleton } from "@/components/PageSkeleton";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
@@ -36,6 +37,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { loading } = useContent();
+
+  if (loading) return <PageSkeleton />;
+
   return (
     <>
       <Hero />

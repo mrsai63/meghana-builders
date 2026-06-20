@@ -35,14 +35,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
         const next = Math.min(prev + step + Math.random() * 2, 100);
         if (next === 100) {
           clearInterval(timer);
-          // Wait 400ms before starting exit transition
+          // Wait 300ms before starting exit transition
           setTimeout(() => {
             setIsAnimatingOut(true);
-          }, 400);
-          // Wait 1450ms (400ms delay + 1050ms transition) before unmounting
+          }, 300);
+          // Wait 1400ms (300ms delay + 1100ms max animation time) before unmounting
           setTimeout(() => {
             onComplete();
-          }, 1450);
+          }, 1400);
         }
         return next;
       });
@@ -65,13 +65,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
   // Cubic-bezier tuple defined as const to satisfy Framer Motion TypeScript checks
   const cubicEase = [0.76, 0, 0.24, 1] as const;
 
-  const columnVariants = (direction: "up" | "down") => ({
+  const columnVariants = (direction: "up" | "down", delay: number) => ({
     initial: { y: "0%" },
     animate: {
       y: isAnimatingOut ? (direction === "up" ? "-100%" : "100%") : "0%",
       transition: {
-        duration: 0.95,
-        ease: cubicEase
+        duration: 0.85,
+        ease: cubicEase,
+        delay
       }
     }
   });
@@ -91,31 +92,28 @@ export function Preloader({ onComplete }: PreloaderProps) {
       {/* Staggered Sliding Column Panels */}
       <div className="absolute inset-0 flex pointer-events-auto z-10 overflow-hidden">
         <motion.div
-          variants={columnVariants("up")}
+          variants={columnVariants("up", 0)}
           initial="initial"
           animate="animate"
           className="w-1/4 h-full bg-background border-r border-border/10"
         />
         <motion.div
-          variants={columnVariants("down")}
+          variants={columnVariants("down", 0.06)}
           initial="initial"
           animate="animate"
           className="w-1/4 h-full bg-background border-r border-border/10"
-          style={{ transitionDelay: "75ms" }}
         />
         <motion.div
-          variants={columnVariants("up")}
+          variants={columnVariants("up", 0.12)}
           initial="initial"
           animate="animate"
           className="w-1/4 h-full bg-background border-r border-border/10"
-          style={{ transitionDelay: "150ms" }}
         />
         <motion.div
-          variants={columnVariants("down")}
+          variants={columnVariants("down", 0.18)}
           initial="initial"
           animate="animate"
           className="w-1/4 h-full bg-background"
-          style={{ transitionDelay: "225ms" }}
         />
       </div>
 

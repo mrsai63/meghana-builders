@@ -18,6 +18,7 @@ import { Cursor } from "../components/Cursor";
 import { Navigation } from "../components/Navigation";
 import { Footer } from "../components/Footer";
 import { Preloader } from "../components/Preloader";
+import { FloatingContact } from "../components/FloatingContact";
 
 function NotFoundComponent() {
   return (
@@ -89,12 +90,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap",
-      },
     ],
   }),
   shellComponent: RootShell,
@@ -138,23 +133,31 @@ function FaviconWrapper({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const [showPreloader, setShowPreloader] = useState(true);
 
   return (
     <QueryClientProvider client={queryClient}>
       <ContentProvider>
-        <FaviconWrapper>
-          {showPreloader && <Preloader onComplete={() => setShowPreloader(false)} />}
-          <SmoothScroll>
-            <Cursor />
-            <Navigation />
-            <main>
-              <Outlet />
-            </main>
-            <Footer />
-          </SmoothScroll>
-        </FaviconWrapper>
+        <RootLayout />
       </ContentProvider>
     </QueryClientProvider>
+  );
+}
+
+function RootLayout() {
+  const { preloaderComplete, setPreloaderComplete } = useContent();
+
+  return (
+    <FaviconWrapper>
+      {!preloaderComplete && <Preloader onComplete={() => setPreloaderComplete(true)} />}
+      <SmoothScroll>
+        <Cursor />
+        <Navigation />
+        <main>
+          <Outlet />
+        </main>
+        <Footer />
+        <FloatingContact />
+      </SmoothScroll>
+    </FaviconWrapper>
   );
 }

@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useContent, defaultContent } from "@/lib/contentContext";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { projects as staticProjects } from "@/lib/content";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { CtaBlock } from "@/components/CtaBlock";
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/projects/$slug")({
 
 function ProjectDetail() {
   const { slug } = Route.useLoaderData();
-  const { content } = useContent();
+  const { content, loading } = useContent();
   const { projects } = content;
   
   const project = projects.find((p) => p.slug === slug) || projects[0];
@@ -62,6 +63,8 @@ function ProjectDetail() {
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
   const idx = projects.findIndex((p) => p.slug === project.slug);
   const next = projects[idx !== -1 ? (idx + 1) % projects.length : 0];
+
+  if (loading) return <PageSkeleton />;
 
   return (
     <>

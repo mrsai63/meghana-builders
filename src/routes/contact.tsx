@@ -3,6 +3,7 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useContent, defaultContent } from "@/lib/contentContext";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { InteractiveMap } from "@/components/InteractiveMap";
@@ -153,7 +154,7 @@ function FloatingTextarea({
 }
 
 function ContactPage() {
-  const { content } = useContent();
+  const { content, loading: contentLoading } = useContent();
   const { company, contactPage } = content;
 
   const [form, setForm] = useState({
@@ -166,6 +167,8 @@ function ContactPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+
+  if (contentLoading) return <PageSkeleton />;
 
   const setField = (k: keyof typeof form) => (v: string) =>
     setForm((f) => ({ ...f, [k]: v }));

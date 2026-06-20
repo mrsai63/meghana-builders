@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useContent, defaultContent } from "@/lib/contentContext";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { CtaBlock } from "@/components/CtaBlock";
 import { ikUrl } from "@/lib/imagekit";
@@ -33,8 +34,10 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogIndex() {
-  const { content } = useContent();
+  const { content, loading } = useContent();
   const { blogs } = content;
+
+  if (loading) return <PageSkeleton />;
 
   return (
     <>

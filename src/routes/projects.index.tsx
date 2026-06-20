@@ -3,6 +3,7 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { useContent, defaultContent } from "@/lib/contentContext";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { CtaBlock } from "@/components/CtaBlock";
 import { IKImage } from "@/components/IKImage";
@@ -181,11 +182,13 @@ export const Route = createFileRoute("/projects/")({
 const filters = ["All", "Residential", "Commercial", "Government", "Interiors"] as const;
 
 function ProjectsIndex() {
-  const { content } = useContent();
+  const { content, loading } = useContent();
   const { projects, projectsPage, currentProjects, flagshipLandmark, projectLiterature } = content;
 
   const [active, setActive] = useState<string>("All");
   const filtered = active === "All" ? projects : projects.filter((p) => p.category === active);
+
+  if (loading) return <PageSkeleton />;
 
   return (
     <>

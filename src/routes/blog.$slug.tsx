@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useContent, defaultContent } from "@/lib/contentContext";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { blogs as staticBlogs } from "@/lib/content";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { CtaBlock } from "@/components/CtaBlock";
@@ -50,8 +51,10 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function BlogDetail() {
   const { post } = Route.useLoaderData();
-  const { content } = useContent();
+  const { content, loading } = useContent();
   const { blogs } = content;
+
+  if (loading) return <PageSkeleton />;
 
   // Find other posts to display as "Recent Reads" at the bottom
   const recentPosts = blogs.filter((b) => b.slug !== post.slug).slice(0, 2);

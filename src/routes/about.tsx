@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useContent, defaultContent } from "@/lib/contentContext";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { PhilosophySection } from "@/components/PhilosophySection";
 import { TimelineSection } from "@/components/TimelineSection";
 import { AboutChairmanSection } from "@/components/AboutChairmanSection";
@@ -35,8 +36,10 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutPage() {
-  const { content } = useContent();
+  const { content, loading } = useContent();
   const { about } = content;
+
+  if (loading) return <PageSkeleton />;
 
   return (
     <>

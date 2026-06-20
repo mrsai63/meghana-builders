@@ -70,6 +70,8 @@ interface ContentContextType {
   content: SiteContent;
   loading: boolean;
   saveContent: (newContent: SiteContent) => Promise<void>;
+  preloaderComplete: boolean;
+  setPreloaderComplete: (val: boolean) => void;
 }
 
 const ContentContext = createContext<ContentContextType | undefined>(undefined);
@@ -77,6 +79,7 @@ const ContentContext = createContext<ContentContextType | undefined>(undefined);
 export function ContentProvider({ children }: { children: React.ReactNode }) {
   const [content, setContent] = useState<SiteContent>(defaultContent);
   const [loading, setLoading] = useState(true);
+  const [preloaderComplete, setPreloaderComplete] = useState(false);
 
   useEffect(() => {
     const siteContentRef = ref(database, "siteContent");
@@ -197,7 +200,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ContentContext.Provider value={{ content, loading, saveContent }}>
+    <ContentContext.Provider value={{ content, loading, saveContent, preloaderComplete, setPreloaderComplete }}>
       {children}
     </ContentContext.Provider>
   );

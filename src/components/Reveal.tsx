@@ -1,5 +1,6 @@
-import { motion, type Variants } from "framer-motion";
-import type { ReactNode } from "react";
+import { motion, useInView, type Variants } from "framer-motion";
+import { useRef, type ReactNode } from "react";
+import { useContent } from "@/lib/contentContext";
 
 export type AnimationDirection = "up" | "down" | "left" | "right" | "fade" | "scale";
 
@@ -56,12 +57,17 @@ export function Reveal({
     }
   };
 
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once, amount: amount as any });
+  const { preloaderComplete } = useContent();
+  const shouldAnimate = isInView && preloaderComplete;
+
   return (
     <motion.div
+      ref={ref}
       className={className}
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once, amount }}
+      animate={shouldAnimate ? "visible" : "hidden"}
       variants={getVariants()}
       transition={{
         duration,
@@ -87,12 +93,17 @@ export function StaggerContainer({
   staggerDelay?: number;
   once?: boolean;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once, amount: 0.1 });
+  const { preloaderComplete } = useContent();
+  const shouldAnimate = isInView && preloaderComplete;
+
   return (
     <motion.div
+      ref={ref}
       className={className}
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once, amount: 0.1 }}
+      animate={shouldAnimate ? "visible" : "hidden"}
       variants={{
         hidden: {},
         visible: {
@@ -174,12 +185,17 @@ export function RevealText({
   // Guard: if text is undefined/null/empty, render nothing to prevent crash
   if (!text) return null;
   const words = text.split(" ");
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: false, margin: "-60px" });
+  const { preloaderComplete } = useContent();
+  const shouldAnimate = isInView && preloaderComplete;
+
   return (
     <motion.span
+      ref={ref}
       className={className}
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once: false, margin: "-60px" }}
+      animate={shouldAnimate ? "visible" : "hidden"}
       variants={{ visible: { transition: { staggerChildren: 0.045, delayChildren: delay } } }}
       aria-label={text}
     >

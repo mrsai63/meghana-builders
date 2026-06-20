@@ -106,7 +106,7 @@ function highlightTitleText(line: string) {
 }
 
 export function Hero() {
-  const { content } = useContent();
+  const { content, preloaderComplete } = useContent();
   const { hero, company } = content;
   
   const ref = useRef<HTMLDivElement>(null);
@@ -195,8 +195,8 @@ export function Hero() {
       {/* Top meta */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.9, duration: 0.85, ease: [0.215, 0.61, 0.355, 1] }}
+        animate={preloaderComplete ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
+        transition={{ delay: 0.15, duration: 0.85, ease: [0.215, 0.61, 0.355, 1] }}
         className="absolute inset-x-0 top-0 z-10 mx-auto flex max-w-[1600px] items-center justify-between px-6 pt-28 text-eyebrow lg:px-12"
       >
         <span>{hero.eyebrow}</span>
@@ -229,8 +229,8 @@ export function Hero() {
                     <motion.span
                       className="block text-blue-500"
                       initial={{ y: "110%" }}
-                      animate={{ y: "0%" }}
-                      transition={{ duration: 1.1, delay: 0.4 + i * 0.12, ease: [0.7, 0, 0.2, 1] }}
+                      animate={preloaderComplete ? { y: "0%" } : { y: "110%" }}
+                      transition={{ duration: 1.1, delay: 0.1 + i * 0.12, ease: [0.7, 0, 0.2, 1] }}
                     >
                       {meghanaText}
                     </motion.span>
@@ -241,8 +241,8 @@ export function Hero() {
                       className="block text-white"
                       style={{ fontSize: "clamp(1.35rem, 4.2vw, 4.8rem)", lineHeight: "1.1", letterSpacing: "-0.025em" }}
                       initial={{ y: "110%" }}
-                      animate={{ y: "0%" }}
-                      transition={{ duration: 1.1, delay: 0.4 + (i + 1) * 0.12, ease: [0.7, 0, 0.2, 1] }}
+                      animate={preloaderComplete ? { y: "0%" } : { y: "110%" }}
+                      transition={{ duration: 1.1, delay: 0.1 + (i + 1) * 0.12, ease: [0.7, 0, 0.2, 1] }}
                     >
                       {dreamsText}
                     </motion.span>
@@ -259,8 +259,8 @@ export function Hero() {
                   className="block"
                   style={isDreams ? { fontSize: "clamp(1.35rem, 4.2vw, 4.8rem)", lineHeight: "1.1", letterSpacing: "-0.025em" } : undefined}
                   initial={{ y: "110%" }}
-                  animate={{ y: "0%" }}
-                  transition={{ duration: 1.1, delay: 0.4 + i * 0.12, ease: [0.7, 0, 0.2, 1] }}
+                  animate={preloaderComplete ? { y: "0%" } : { y: "110%" }}
+                  transition={{ duration: 1.1, delay: 0.1 + i * 0.12, ease: [0.7, 0, 0.2, 1] }}
                 >
                   {highlightTitleText(line)}
                 </motion.span>
@@ -273,8 +273,8 @@ export function Hero() {
           <div className="overflow-hidden">
             <motion.p
               initial={{ y: "100%", opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 1.1, duration: 0.85, ease: [0.215, 0.61, 0.355, 1] }}
+              animate={preloaderComplete ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
+              transition={{ delay: 0.45, duration: 0.85, ease: [0.215, 0.61, 0.355, 1] }}
               className="max-w-md text-base text-white text-pretty"
             >
               {hero.subtitle}
@@ -282,8 +282,8 @@ export function Hero() {
           </div>
           <motion.div
             initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.3, duration: 0.85, ease: [0.215, 0.61, 0.355, 1] }}
+            animate={preloaderComplete ? { opacity: 1, y: 0 } : { opacity: 0, y: 15 }}
+            transition={{ delay: 0.55, duration: 0.85, ease: [0.215, 0.61, 0.355, 1] }}
             className="flex flex-wrap items-center gap-4"
           >
             <MagneticButton to={hero.primaryCta.to}>{hero.primaryCta.label}</MagneticButton>
@@ -295,8 +295,8 @@ export function Hero() {
       {/* Scroll indicator */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
+        animate={preloaderComplete ? { opacity: 1 } : { opacity: 0 }}
+        transition={{ delay: 0.9, duration: 1 }}
         className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-eyebrow"
       >
         <div className="flex flex-col items-center gap-2">

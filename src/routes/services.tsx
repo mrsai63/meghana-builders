@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import { useContent, defaultContent } from "@/lib/contentContext";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { Reveal, RevealText } from "@/components/Reveal";
 import { WorkflowSection } from "@/components/WorkflowSection";
 import { CtaBlock } from "@/components/CtaBlock";
@@ -254,11 +255,13 @@ function ServiceCard({
 }
 
 function ServicesPage() {
-  const { content } = useContent();
+  const { content, loading } = useContent();
   const { services, servicesPage, whyUs } = content;
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
   const toggle = (i: number) => setActiveIdx((prev) => (prev === i ? null : i));
+
+  if (loading) return <PageSkeleton />;
 
   return (
     <>

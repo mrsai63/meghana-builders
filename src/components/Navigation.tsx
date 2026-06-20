@@ -50,7 +50,7 @@ export function Navigation() {
             ) : (
               <span className="grid h-16 w-16 place-items-center border border-blue-500 text-blue-400 font-display text-xl transition-transform duration-300 group-hover:scale-105">M</span>
             )}
-            <span className="hidden font-display text-base tracking-tight sm:block transition-transform duration-300 group-hover:translate-x-1">{company.name}</span>
+            <span className="hidden font-display text-base tracking-tight text-blue-500 sm:block transition-transform duration-300 group-hover:translate-x-1">{company.name}</span>
           </Link>
 
           <nav className="hidden items-center gap-10 lg:flex">
@@ -59,8 +59,8 @@ export function Navigation() {
                 key={item.to}
                 to={item.to}
                 activeOptions={{ exact: item.to === '/' }}
-                className="relative font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground transition-all duration-300 hover:text-blue-400 py-2 group"
-                activeProps={{ className: "font-mono text-[11px] uppercase tracking-[0.22em] text-blue-500" }}
+                className="relative font-mono text-[11px] uppercase tracking-[0.22em] text-blue-400 transition-all duration-300 hover:text-blue-300 py-2 group"
+                activeProps={{ className: "font-mono text-[11px] uppercase tracking-[0.22em] text-blue-500 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]" }}
               >
                 {({ isActive }) => (
                   <>
@@ -75,12 +75,6 @@ export function Navigation() {
           </nav>
 
           <div className="hidden items-center gap-6 lg:flex">
-            <a
-              href={`tel:${company.phone}`}
-              className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground hover:text-blue-400 transition-colors duration-300"
-            >
-              {company.phone}
-            </a>
             <Link
               to="/contact"
               className="relative overflow-hidden border border-blue-500 px-6 py-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-blue-400 transition-all duration-300 hover:text-white hover:border-blue-600 hover:shadow-[0_0_20px_rgba(59,130,246,0.3)] group"
@@ -122,12 +116,7 @@ export function Navigation() {
                   {item.label}
                 </Link>
               ))}
-              <a
-                href={`tel:${company.phone}`}
-                className="mt-8 font-mono text-xs uppercase tracking-[0.22em] text-muted-foreground"
-              >
-                {company.phone}
-              </a>
+
             </nav>
           </motion.div>
         )}
