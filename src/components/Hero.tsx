@@ -20,16 +20,11 @@ function highlightTitleText(line: string) {
     yellowLen = yellowQueryAlt.length;
   }
   
-  const blueQuery = "meghana builders";
-  const blueQueryAlt = "meghana";
+  const blueRegex = /meghana\s*builders|meghana|m\s*e\s*g\s*h\s*a\s*n\s*a/i;
+  const blueMatch = line.match(blueRegex);
   
-  let blueIndex = lowerLine.indexOf(blueQuery);
-  let blueLen = blueQuery.length;
-  
-  if (blueIndex === -1) {
-    blueIndex = lowerLine.indexOf(blueQueryAlt);
-    blueLen = blueQueryAlt.length;
-  }
+  const blueIndex = blueMatch && typeof blueMatch.index === 'number' ? blueMatch.index : -1;
+  const blueLen = blueMatch ? blueMatch[0].length : 0;
   
   // Both tags match in the same line
   if (blueIndex !== -1 && yellowIndex !== -1) {
@@ -210,7 +205,7 @@ export function Hero() {
       >
         <h1 className="text-display-xl text-balance">
           {hero.titleLines.map((line, i) => {
-            const hasMeghana = line.toUpperCase().includes("MEGHANA");
+            const hasMeghana = /MEGHANA|M\s*E\s*G\s*H\s*A\s*N\s*A/i.test(line);
             const hasDreams = line.toUpperCase().includes("BUILDS YOUR DREAMS") || line.toUpperCase().includes("BUILDS YOUR DREAM");
             
             // If the line contains both, split them onto separate lines dynamically
