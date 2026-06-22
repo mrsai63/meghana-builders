@@ -108,9 +108,6 @@ function AdminDashboard() {
               Unlock Terminal
             </button>
           </form>
-          <div className="mt-6 text-center text-[10px] text-muted-foreground/50">
-            Hint: default passcode is <code className="text-gold/70">meghana2025</code>
-          </div>
         </div>
       </div>
     );
